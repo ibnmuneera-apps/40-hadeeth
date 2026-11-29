@@ -222,7 +222,7 @@ main:has(.bscroll){max-width:860px}
 const $=s=>document.querySelector(s);
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const store={get(k,d){try{const v=localStorage.getItem('arb.'+k);return v==null?d:JSON.parse(v)}catch(e){return d}},set(k,v){try{localStorage.setItem('arb.'+k,JSON.stringify(v))}catch(e){}}};
-let DATA=[],QUIZ={},BEN={},GUIDE={};
+let DATA=[],QUIZ={},BEN={},GUIDE={},BTEST={};
 let done=new Set(store.get('done',[]));
 let fluent=new Set(store.get('fluent',[]));
 const today=()=>{const d=new Date();return Math.floor((d.getTime()-d.getTimezoneOffset()*6e4)/864e5)};
@@ -319,11 +319,11 @@ function homePage(){
    ${tile('list',svg('book'),'The Hadeeth','All 50')}
    ${tile('benefits',svg('gem'),'Benefits','Fawaa\u2019id of each hadeeth')}
    ${tile('cards',svg('cards'),'Flashcards','By hadeeth or the whole book')}
-   ${tile('tests',svg('test'),'Test Yourself','Vocabulary and hadeeth questions')}
+   ${tile('tests',svg('test'),'Test Yourself','Vocabulary, hadeeth and benefits')}
    ${tile('guidelines',svg('guide'),'Etiquettes','Of seeking knowledge')}
-   ${tile('book',svg('page'),'The book (Arabic)','The printed pages')}
-   ${tile('ebook',svg('epage'),'The book (English)','The translated pages')}
-   ${tile('settings',svg('gear'),'App settings','Color, text size, night mode')}
+   ${tile('book',svg('page'),'The Book (Arabic)','The printed pages')}
+   ${tile('ebook',svg('epage'),'The Book (English)','The translated pages')}
+   ${tile('settings',svg('gear'),'App Settings','Color, text size, night mode')}
   </div>
   <p class="note">Text: al-Arbaʿoon an-Nawawiyyah with the addition of Ibn Rajab, from the copy of Shaykh ʿAbdul-Muhsin al-Qaasim (may Allaah preserve him) in Mutoon Taalib al-ʿIlm.</p>
   <p class="brand">Ibn Muneera Apps</p>
@@ -481,7 +481,7 @@ function benefit(n){
 
 let best=store.get('best',{});
 function tests(){
-  stop();header(null,{ar:'أَسْئِلَةُ الأَحَادِيثِ',en:'Hadeeth questions',back:'tests'});
+  stop();header(null,{ar:'اِخْتِبَارُ الأَحَادِيثِ',en:'Hadeeth Test',back:'tests'});
   const row=h=>{const q=(QUIZ[h.n]||[]).length,b=best[h.n];return `<button class="card ${b!=null&&b==q?'done':''}" data-go="t${h.n}"><span class="num">${b!=null&&b==q?'✓':h.n}</span><span class="t ar">${esc(h.title)}</span><span class="bn">${q} questions${b!=null?' · best '+b+' of '+q:''}</span></button>`};
   const doneN=DATA.filter(h=>best[h.n]!=null).length,anyB=doneN||best.mix!=null;
   $('#main').innerHTML=(askT=='all'?askBox('Clear all your test scores?'):'')+`<div class="fcmeta"><span>${doneN} of 50 tests completed${anyB?' · <button class="lnk" id="rsT">Reset</button>':''}</span></div>
@@ -489,7 +489,7 @@ function tests(){
   <div class="sec">Imaam an-Nawawi’s forty-two</div><div class="list">${DATA.filter(h=>!h.rajab).map(row).join('')}</div>
   <div class="sec">The addition of al-Haafidh Ibn Rajab</div><div class="list">${DATA.filter(h=>h.rajab).map(row).join('')}</div>`;
   document.querySelectorAll('[data-go]').forEach(b=>b.onclick=()=>go(b.dataset.go));
-  bindAsk(()=>{askT='all';tests()},()=>{askT=null;tests()},()=>{Object.keys(best).forEach(k=>{if(!String(k).startsWith('v-'))delete best[k]});store.set('best',best);askT=null;tests()});
+  bindAsk(()=>{askT='all';tests()},()=>{askT=null;tests()},()=>{Object.keys(best).forEach(k=>{if(!/^(v|b)-/.test(String(k)))delete best[k]});store.set('best',best);askT=null;tests()});
 }
 let qz=null,askT=null;
 const askBox=t=>`<div class="ask"><span>${t}</span><span class="askb"><button id="rsNo">Cancel</button><button id="rsYes" class="danger">Yes, reset</button></span></div>`;
@@ -504,7 +504,7 @@ function quiz(key){
   stop();
   if(!qz||qz.key!==key)startQuiz(key);
   const n=key=='mix'?null:+key,h=n?DATA[n-1]:null;
-  header(null,{ar:h?h.title:'اِخْتِبَارٌ شَامِلٌ',en:'Hadeeth questions · '+qz.title,back:'tests-h'});
+  header(null,{ar:h?h.title:'اِخْتِبَارٌ شَامِلٌ',en:'Hadeeth Test · '+qz.title,back:'tests-h'});
   if(!qz.qs.length){$('#main').innerHTML='<p class="empty">No questions yet for this hadeeth.</p>';return}
   const bk=key=='mix'?'mix':n,tq=qz.qs.length;
   const bestLine=()=>(askT=='one'?askBox('Clear your score for this test and start again?'):'')+(best[bk]!=null?`<div class="fcmeta"><span>Best score: ${best[bk]} of ${tq} · <button class="lnk" id="rsT">Reset</button></span></div>`:'');
@@ -530,8 +530,9 @@ function quiz(key){
 function testsHome(){
   stop();header(null,{ar:'اِخْتَبِرْ نَفْسَكَ',en:'Test Yourself',back:'home'});
   $('#main').innerHTML=`<div class="tiles">
-   ${tile('tests-v',svg('cards'),'Vocabulary','Arabic word → English meaning')}
-   ${tile('tests-h',svg('test'),'Hadeeth questions','Narrator, wording and meaning')}
+   ${tile('tests-v',svg('cards'),'Vocabulary Test','Arabic word → English meaning')}
+   ${tile('tests-h',svg('test'),'Hadeeth Test','Narrator, wording and meaning')}
+   ${tile('tests-b',svg('gem'),'Benefits Test','From Shaykh al-⁠Fawzaan’s explanation')}
   </div>`;
   document.querySelectorAll('[data-go]').forEach(b=>b.onclick=()=>go(b.dataset.go));
 }
@@ -539,7 +540,7 @@ const vSet=k=>k=='all'?DATA:k=='nw'?DATA.filter(h=>!h.rajab):k=='rj'?DATA.filter
 const vTitle=k=>k=='all'?'Whole book':k=='nw'?'An-Nawawi’s 42':k=='rj'?'Ibn Rajab’s 8':'Hadeeth '+k;
 const vCount=k=>{const w=vSet(k).reduce((t,h)=>t+h.vocab.length,0);return /^\d+$/.test(k)?w:Math.min(10,w)};
 function vtestMenu(){
-  stop();header(null,{ar:'اِخْتِبَارُ المُفْرَدَاتِ',en:'Vocabulary test',back:'tests'});
+  stop();header(null,{ar:'اِخْتِبَارُ المُفْرَدَاتِ',en:'Vocabulary Test',back:'tests'});
   const bl=k=>best['v-'+k]!=null?' · best '+best['v-'+k]+' of '+vCount(k):'';
   const opt=(k,n,t)=>`<button class="card" data-go="v-${k}"><span class="num">${n}</span><span class="t" style="font-size:18px;line-height:1.35">${t}</span><span class="note" style="margin:0">10 random words${bl(k)}</span></button>`;
   $('#main').innerHTML=`<p class="note" style="margin:2px 0 10px">See an Arabic word and choose its English meaning.</p>
@@ -564,7 +565,7 @@ function vquiz(k){
   if(!vSet(k).length)return go('tests-v');
   if(!vz||vz.k!==k)startV(k);
   const h=/^\d+$/.test(k)?DATA[+k-1]:null;
-  header(null,{ar:h?h.title:'اِخْتِبَارُ المُفْرَدَاتِ',en:'Vocabulary test · '+vTitle(k),back:'tests-v'});
+  header(null,{ar:h?h.title:'اِخْتِبَارُ المُفْرَدَاتِ',en:'Vocabulary Test · '+vTitle(k),back:'tests-v'});
   const t=vz.qs.length,bk='v-'+k;
   if(vz.i>=t){
     if(best[bk]==null||vz.score>best[bk]){best[bk]=vz.score;store.set('best',best)}
@@ -579,6 +580,46 @@ function vquiz(k){
   ${pk!=null?`<p class="qres ${pk==q.a?'ok':'no'}">${pk==q.a?'Correct':'Not quite. The correct answer is in green.'}</p><div class="fcbar"><button id="nextq" class="know">${vz.i+1<t?'Next question':'See my score'}</button></div>`:''}`;
   document.querySelectorAll('.opt').forEach(b=>b.onclick=()=>{if(vz.picked!=null)return;vz.picked=+b.dataset.j;if(vz.picked==q.a)vz.score++;vquiz(k)});
   if(pk!=null)$('#nextq').onclick=()=>{vz.i++;vz.picked=null;vquiz(k);window.scrollTo(0,0)};
+}
+function btestMenu(){
+  stop();header(null,{ar:'اِخْتِبَارُ الفَوَائِدِ',en:'Benefits Test',back:'tests'});
+  const ns=Object.keys(BTEST).map(Number).sort((a,b)=>a-b);
+  const bm=best['b-mix'];
+  $('#main').innerHTML=`<p class="note" style="margin:2px 0 10px">Questions from the benefits of each hadeeth, from Shaykh Ṣaaliḥ al-Fawzaan’s explanation.</p>
+  <button class="tile wide mix" data-go="bt-mix"><span class="ti">${svg('gem')}</span><span class="tt"><b>Mixed Test</b><span>10 questions from all the benefits${bm!=null?' · best '+bm+' of 10':''}</span></span></button>
+  <div class="sec">One hadeeth</div><div class="list">${ns.map(n=>{const h=DATA[n-1],c=BTEST[n].length,b=best['b-'+n],full=b!=null&&b==c;return `<button class="card ${full?'done':''}" data-go="bt-${n}"><span class="num">${full?'✓':n}</span><span class="t ar">${esc(h.title)}</span><span class="note" style="margin:0">${c} ${c==1?'question':'questions'}${b!=null?' · best '+b+' of '+c:''}</span></button>`}).join('')}</div>
+  <p class="note" style="margin-top:14px">The benefits for Hadeeth 43–50 will be added, in shaa’ Allaah.</p>`;
+  document.querySelectorAll('[data-go]').forEach(b=>b.onclick=()=>go(b.dataset.go));
+}
+let bz=null;
+function startB(k){
+  let pool=k=='mix'?shuf(Object.keys(BTEST).flatMap(n=>BTEST[n].map(q=>({...q,n:+n})))).slice(0,10):(BTEST[k]||[]).map(q=>({...q,n:+k}));
+  if(k!='mix')pool=shuf(pool);
+  bz={k,i:0,score:0,picked:null,qs:pool.map(q=>{const o=shuf([q.c,...q.w]);return {q:q.q,n:q.n,o,a:o.indexOf(q.c)}})};
+}
+function bquiz(k){
+  stop();
+  if(k!='mix'&&!BTEST[k])return go('tests-b');
+  if(!bz||bz.k!==k)startB(k);
+  const h=k=='mix'?null:DATA[+k-1];
+  header(null,{ar:h?h.title:'اِخْتِبَارُ الفَوَائِدِ',en:'Benefits Test · '+(h?'Hadeeth '+k:'Mixed'),back:'tests-b'});
+  const t=bz.qs.length,bk='b-'+k;
+  if(bz.i>=t){
+    if(best[bk]==null||bz.score>best[bk]){best[bk]=bz.score;store.set('best',best)}
+    $('#main').innerHTML=`<div class="fc" style="cursor:default"><div><div class="en">${bz.score} of ${t}</div><p>${bz.score==t?'Maa shaa’ Allaah, all correct!':'Review the benefits and try again.'}</p></div></div>
+    <div class="fcbar"><button id="again">Try again</button><button id="back" class="know">Back</button></div>
+    ${k!='mix'?`<p class="aboutlnk" style="margin-top:12px"><button class="lnk" data-go="b${k}">Read the benefits of Hadeeth ${k}</button></p>`:''}`;
+    $('#again').onclick=()=>{bz=null;bquiz(k)};$('#back').onclick=()=>go('tests-b');
+    document.querySelectorAll('[data-go]').forEach(b=>b.onclick=()=>go(b.dataset.go));return;
+  }
+  const q=bz.qs[bz.i],pk=bz.picked,cls=j=>pk==null?'':j==q.a?'right':j==pk?'wrong':'dim';
+  const saw=x=>esc(x).replace(/ﷺ/g,'<span class="saw">ﷺ</span>');
+  $('#main').innerHTML=`${best[bk]!=null?`<div class="fcmeta"><span>Best score: ${best[bk]} of ${t}</span></div>`:''}<div class="fcmeta"><span>Question ${bz.i+1} of ${t}</span><span>Score ${bz.score}</span></div>
+  <div class="qbox">${h?'':`<div class="qsrc">From hadeeth ${q.n}</div>`}<div class="qq">${saw(q.q)}</div></div>
+  <div class="opts">${q.o.map((o,j)=>`<button class="opt ${cls(j)}" data-j="${j}" ${pk!=null?'disabled':''}>${saw(o)}</button>`).join('')}</div>
+  ${pk!=null?`<p class="qres ${pk==q.a?'ok':'no'}">${pk==q.a?'Correct':'Not quite. The correct answer is in green.'}</p><div class="fcbar"><button id="nextq" class="know">${bz.i+1<t?'Next question':'See my score'}</button></div>`:''}`;
+  document.querySelectorAll('.opt').forEach(b=>b.onclick=()=>{if(bz.picked!=null)return;bz.picked=+b.dataset.j;if(bz.picked==q.a)bz.score++;bquiz(k)});
+  if(pk!=null)$('#nextq').onclick=()=>{bz.i++;bz.picked=null;bquiz(k);window.scrollTo(0,0)};
 }
 function cardsMenu(){
   stop();header(null,{ar:'البِطَاقَاتُ',en:'Flashcards',back:'home'});
@@ -729,20 +770,20 @@ function goRep(r){if(location.hash.slice(1)===r)return;history.replaceState(null
 function go(r){if(location.hash.slice(1)===r)route();else location.hash=r}
 function route(){
   const r=location.hash.slice(1)||'home';
-  if(/^(h\d+|t-mix|t\d+|cards-|v-)/.test(r))markDay();
+  if(/^(h\d+|t-mix|t\d+|cards-|v-|bt-)/.test(r))markDay();
   const oc=r.match(/^h(\d+)-cards$/);if(oc)return goRep('cards-'+oc[1]);
   const m=r.match(/^h(\d+)(?:-(vocab))?$/);
   if(m){store.set('last',+m[1]);hadith(+m[1],m[2]||'read')}
   else if(r=='book'||/^book-\d+$/.test(r)){if(r=='book')bookFrom='home';book(+(r.split('-')[1]||1));return}
   else if(r=='ebook'||/^ebook-\d+$/.test(r)){if(r=='ebook')ebFrom='home';ebook(+(r.split('-')[1]||1));return}
-  else if(r=='tests')testsHome();else if(r=='tests-h'){askT=null;tests()}else if(r=='tests-v')vtestMenu();else if(/^v-(all|nw|rj|\d+)$/.test(r))vquiz(r.slice(2));else if(/^t(-mix|\d+)$/.test(r)){const k=r.slice(1)=='-mix'?'mix':r.slice(1);if(qz&&qz.key!==k){qz=null}askT=null;quiz(k)}
+  else if(r=='tests')testsHome();else if(r=='tests-h'){askT=null;tests()}else if(r=='tests-v')vtestMenu();else if(r=='tests-b')btestMenu();else if(/^bt-(mix|\d+)$/.test(r))bquiz(r.slice(3));else if(/^v-(all|nw|rj|\d+)$/.test(r))vquiz(r.slice(2));else if(/^t(-mix|\d+)$/.test(r)){const k=r.slice(1)=='-mix'?'mix':r.slice(1);if(qz&&qz.key!==k){qz=null}askT=null;quiz(k)}
   else if(r=='list')list();else if(r=='guidelines')guidelines();else if(r=='benefits')benefitsList();else if(/^b\d+$/.test(r))benefit(+r.slice(1));else if(r=='about')about();else if(r=='settings')settings();else if(r=='complete')complete();else if(r=='complete-fluent')complete('fluent');else if(r=='cards')cardsMenu();else if(/^cards-(all|nw|rj|\d+)$/.test(r))deckPage(r.slice(6));else homePage();
   window.scrollTo(0,0);
   if(slideDir){const mm=$('#main');mm.classList.remove('sl','sr');void mm.offsetWidth;mm.classList.add(slideDir=='l'?'sl':'sr');slideDir=null}
 }
 window.addEventListener('hashchange',route);
 if('serviceWorker' in navigator){window.addEventListener('load',()=>{try{navigator.serviceWorker.register('sw.js').catch(()=>{})}catch(e){}})}
-Promise.all([fetch('data.json').then(r=>r.json()),fetch('benefits.json').then(r=>r.json()).catch(()=>({})),fetch('quiz.json').then(r=>r.json()).catch(()=>({})),fetch('guidelines.json').then(r=>r.json()).catch(()=>({}))]).then(([d,b,qz,g])=>{DATA=d;QUIZ=qz;BEN=b;GUIDE=g;route()}).catch(()=>{$('#main').innerHTML='<p class="empty">The hadeeth text could not be loaded. Please reload the page.</p>'});
+Promise.all([fetch('data.json').then(r=>r.json()),fetch('benefits.json').then(r=>r.json()).catch(()=>({})),fetch('quiz.json').then(r=>r.json()).catch(()=>({})),fetch('guidelines.json').then(r=>r.json()).catch(()=>({})),fetch('btest.json').then(r=>r.json()).catch(()=>({}))]).then(([d,b,qz,g,bt])=>{DATA=d;QUIZ=qz;BEN=b;GUIDE=g;BTEST=bt;route()}).catch(()=>{$('#main').innerHTML='<p class="empty">The hadeeth text could not be loaded. Please reload the page.</p>'});
 }
 </script>
 </body>
