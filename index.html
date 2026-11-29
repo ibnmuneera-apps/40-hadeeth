@@ -694,7 +694,7 @@ function listenPage(id){
   <div class="sec">The addition of al-Haafidh Ibn Rajab</div><div class="list">${DATA.filter(h=>h.rajab).map(row).join('')}</div>`;
   document.querySelectorAll('[data-v]').forEach(b=>b.onclick=()=>{
     const n=+b.dataset.v;document.querySelectorAll('.card.playing').forEach(x=>x.classList.remove('playing'));b.classList.add('playing');
-    $('#ytb').scrollIntoView({behavior:'smooth',block:'start'});
+    window.scrollTo({top:0,behavior:'smooth'});
     if(!navigator.onLine){$('#ytb').innerHTML='<div class="ytph">You are offline. Connect to the internet to watch.</div>';ytPl=null;return}
     ytReady().then(()=>{
       if(ytPl&&ytPl.loadPlaylist){ytPl.loadPlaylist({list:p.list,listType:'playlist',index:n-1});return}
