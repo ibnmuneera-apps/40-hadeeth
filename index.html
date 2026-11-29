@@ -67,6 +67,8 @@ main{max-width:860px;margin:0 auto;padding:16px max(16px,env(safe-area-inset-lef
 .card .num{position:relative}
 .flb{position:absolute;right:-7px;bottom:-6px;width:21px;height:21px;border-radius:50%;background:var(--band);color:#fff;display:grid;place-items:center;border:2px solid var(--bg)}
 .flk{display:inline-grid;place-items:center;width:18px;height:18px;border-radius:50%;background:var(--band);color:#fff;vertical-align:-3px}.flk svg{width:11px;height:11px}
+.hk{display:inline-grid;place-items:center;width:18px;height:18px;border-radius:50%;background:var(--ok);color:#fff;vertical-align:-3px}
+.done-btn svg{vertical-align:-2px}
 .flb svg{width:12px;height:12px}
 .card.done .num{background:var(--ok);color:#fff;border-color:var(--ok)}
 .card .t{font-size:21px;font-weight:700;line-height:1.9}
@@ -275,7 +277,9 @@ const IB={eye:'<path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7-10-7-10-7z"/><circ
  book2:'<path d="M3 5c3-1 6-1 9 1v14c-3-2-6-2-9-1z M21 5c-3-1-6-1-9 1v14c3-2 6-2 9-1z"/>',
  gem2:'<path d="M6 3h12l4 6-10 12L2 9z M2 9h20 M12 21 8 9l4-6 4 6z"/>',
  share:'<path d="M12 3v13 M7 8l5-5 5 5 M5 14v6h14v-6"/>',
- check:'<path d="M5 12.5l4.5 4.5L19 7"/>'};
+ check:'<path d="M5 12.5l4.5 4.5L19 7"/>',
+ heart:'<path d="M12 20.5s-7.5-4.6-9.3-9.2C1.4 8 3.4 4.5 7 4.5c2.1 0 3.6 1.2 5 3 1.4-1.8 2.9-3 5-3 3.6 0 5.6 3.5 4.3 6.8-1.8 4.6-9.3 9.2-9.3 9.2z"/>'};
+const heartSvg=(w=16,fill='currentColor')=>`<svg viewBox="0 0 24 24" width="${w}" height="${w}" fill="${fill}" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round" aria-hidden="true">${IB.heart}</svg>`;
 const ib=(id,label,icon,attrs='')=>`<button id="${id}" ${attrs}><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${IB[icon]}</svg><span>${label}</span></button>`;
 function runHTML(r){
   const c=[r.m?'m':'',r.h?'h':'',r.q?'q':'',r.t=='ﷺ'?'saw':''].join(' ').trim();
@@ -327,7 +331,7 @@ function homePage(){
   document.querySelectorAll('[data-go]').forEach(b=>b.onclick=()=>go(b.dataset.go));
 
 }
-function hcard(h){return `<button class="card ${done.has(h.n)?'done':''}" data-go="h${h.n}"><span class="num">${done.has(h.n)?'✓':h.n}${fluent.has(h.n)?`<span class="flb" title="Read fluently"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round">${IB.book2}</svg></span>`:''}</span><span class="t ar">${esc(h.title)}</span><span class="f ar">${esc(firstMatn(h))}</span></button>`}
+function hcard(h){return `<button class="card ${done.has(h.n)?'done':''}" data-go="h${h.n}"><span class="num">${done.has(h.n)?heartSvg(17):h.n}${!done.has(h.n)&&fluent.has(h.n)?`<span class="flb" title="Read fluently"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round">${IB.book2}</svg></span>`:''}</span><span class="t ar">${esc(h.title)}</span><span class="f ar">${esc(firstMatn(h))}</span></button>`}
 const normAr=t=>t.replace(/[\u064B-\u065F\u0670\u0640]/g,'').replace(/[أإآٱ]/g,'ا').replace(/ى/g,'ي').replace(/ة/g,'ه');
 const normEn=t=>t.normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/[ʿʾ’'‘`]/g,'').toLowerCase();
 function searchText(h){if(h._st)return h._st;const ar=h.pars.map(p=>p.map(r=>r.t).join('')).join(' ')+' '+h.title;return h._st={ar:normAr(ar),en:normEn(h.tr.join(' '))}}
@@ -340,7 +344,7 @@ function list(){
   <p class="note" id="qn" hidden></p>
   ${fluent.size==50?'<p class="aboutlnk" style="margin:6px 0 4px"><button class="lnk" data-go="complete-fluent">All 50 read fluently · See your page</button></p>':''}
   ${done.size==50?'<p class="aboutlnk" style="margin:6px 0 4px"><button class="lnk" data-go="complete">All 50 memorized · See your completion page</button></p>':''}
-  ${fluent.size||done.size?`<p class="note" style="margin:4px 0 0">${fluent.size?`<span class="flk"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">${IB.book2}</svg></span> Read fluently: ${fluent.size} of 50`:''}${fluent.size&&done.size?' · ':''}${done.size?`✓ Memorized: ${done.size} of 50`:''}</p>`:''}
+  ${fluent.size||done.size?`<p class="note" style="margin:4px 0 0">${fluent.size?`<span class="flk"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">${IB.book2}</svg></span> Read fluently: ${fluent.size} of 50`:''}${fluent.size&&done.size?' · ':''}${done.size?`<span class="hk">${heartSvg(11)}</span> Memorized: ${done.size} of 50`:''}</p>`:''}
   <div class="sec" id="s1">Imaam an-Nawawi’s forty-two</div><div class="list" id="l1">${nw.map(hcard).join('')}</div>
   <div class="sec" id="s2">The addition of al-Haafidh Ibn Rajab</div><div class="list" id="l2">${rj.map(hcard).join('')}</div>`;
   document.querySelectorAll('[data-go]').forEach(b=>b.onclick=()=>go(b.dataset.go));
@@ -619,7 +623,7 @@ function read(h){
   </div>
   <div class="marks">
     <button class="done-btn" id="fl" aria-pressed="${fluent.has(h.n)}">${fluent.has(h.n)?'✓ Read fluently':'Read fluently?'}</button>
-    <button class="done-btn" id="dn" aria-pressed="${done.has(h.n)}">${done.has(h.n)?'✓ Memorized':'Memorized?'}</button>
+    <button class="done-btn" id="dn" aria-pressed="${done.has(h.n)}">${done.has(h.n)?heartSvg(15)+' Memorized':'Memorized?'}</button>
   </div>
   ${hideMode?`<div class="seg2 tlv" id="tlv">${[['some','Some words'],['all','All hidden']].map(([k,l])=>`<button data-l="${k}" aria-pressed="${testLv==k}">${l}</button>`).join('')}</div>`:''}
   <p class="note" id="hint">${hideMode?({some:'Every other word is hidden.',all:'The whole text is hidden.'}[testLv])+' Recite the hadeeth from memory, then tap a word to check it. Allaah’s name is always shown.':'Tap a phrase to highlight it. Tap a second phrase to highlight everything up to it.'}</p>
