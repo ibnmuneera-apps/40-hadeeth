@@ -323,7 +323,7 @@ function homePage(){
    ${tile('guidelines',svg('guide'),'Etiquettes','Of seeking knowledge')}
    ${tile('book',svg('page'),'The Book (Arabic)','The printed pages')}
    ${tile('ebook',svg('epage'),'The Book (English)','The translated pages')}
-   ${tile('settings',svg('gear'),'App Settings','Color, text size, night mode')}
+   ${tile('settings',svg('gear'),'App Settings','Color, text size, night mode, backup')}
   </div>
   <p class="note">Text: al-Arbaʿoon an-Nawawiyyah with the addition of Ibn Rajab, from the copy of Shaykh ʿAbdul-Muhsin al-Qaasim (may Allaah preserve him) in Mutoon Taalib al-ʿIlm.</p>
   <p class="brand">Ibn Muneera Apps</p>
@@ -418,7 +418,7 @@ function complete(kind){
   document.querySelectorAll('[data-go]').forEach(b=>b.onclick=()=>go(b.dataset.go));
 }
 function settings(){
-  stop();header(null,{ar:'إِعْدَادَاتُ التَّطْبِيقِ',en:'App settings',back:'home'});
+  stop();header(null,{ar:'إِعْدَادَاتُ التَّطْبِيقِ',en:'App Settings',back:'home'});
   $('#main').innerHTML=`<div class="bbox"><p class="bintro">Color</p>
   <div class="seg2 clr" id="clr" role="group" aria-label="Color">${[['maroon','Maroon','#7a0a45'],['emerald','Emerald','#136b4f'],['navy','Navy','#1b2e57'],['purple','Purple','#5a3597']].map(([k,l,c])=>`<button data-cl="${k}" aria-pressed="${color==k}"><i style="background:${c}"></i>${l}</button>`).join('')}</div>
   <p class="note" style="margin:10px 0 0">The hadeeth text stays pink in every color.</p></div>
@@ -428,11 +428,41 @@ function settings(){
   <p class="note" style="margin:6px 0 0">This is how the hadeeth text looks on the reading pages.</p></div>
   <div class="bbox"><p class="bintro">Night mode</p>
   <div class="seg2" id="thm" role="group" aria-label="Night mode">${[['auto','Auto'],['light','Day'],['dark','Night']].map(([k,l])=>`<button data-th="${k}" aria-pressed="${theme==k}">${l}</button>`).join('')}</div>
-  <p class="note" style="margin:10px 0 0">Auto follows your phone's setting.</p></div>`;
+  <p class="note" style="margin:10px 0 0">Auto follows your phone's setting.</p></div>
+  <div class="bbox"><p class="bintro">Backup</p>
+  <p class="note" style="margin:0 0 10px">Your progress is saved only on this phone. To move it to a new phone, save a backup, send the file to yourself (email, WhatsApp or Drive), then open it on the new phone with Restore backup.</p>
+  <div class="tools" style="margin:0;flex-wrap:wrap"><button id="bkSave">Save backup</button><button id="bkLoad">Restore backup</button></div>
+  <input type="file" id="bkFile" accept=".json,application/json" hidden>
+  <div id="bkMsg"></div></div>`;
   document.querySelectorAll('[data-cl]').forEach(b=>b.onclick=()=>{color=b.dataset.cl;store.set('color',color);applyTheme();document.querySelectorAll('[data-cl]').forEach(x=>x.setAttribute('aria-pressed',x.dataset.cl==color))});
   document.querySelectorAll('[data-th]').forEach(b=>b.onclick=()=>{theme=b.dataset.th;store.set('theme',theme);applyTheme();document.querySelectorAll('[data-th]').forEach(x=>x.setAttribute('aria-pressed',x.dataset.th==theme))});
   const setFs=v=>{fs=Math.max(20,Math.min(44,v));store.set('fs',fs);$('#fsx').style.setProperty('--fs',fs+'px');$('#fsv').textContent=fs};
   $('#aUp').onclick=()=>setFs(fs+2);$('#aDn').onclick=()=>setFs(fs-2);
+  const msg=(t,ok)=>{$('#bkMsg').innerHTML=`<p class="qres ${ok?'ok':'no'}" style="margin:10px 0 0">${t}</p>`};
+  $('#bkSave').onclick=async()=>{
+    const data={};for(let i=0;i<localStorage.length;i++){const k=localStorage.key(i);if(k&&k.startsWith('arb.'))data[k.slice(4)]=localStorage.getItem(k)}
+    const d=new Date(),day=d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
+    const name='forty-hadeeth-backup-'+day+'.json',txt=JSON.stringify({app:'al-arbaoon-an-nawawiyyah',v:1,date:day,data});
+    const file=new File([txt],name,{type:'application/json'});
+    try{if(navigator.canShare&&navigator.canShare({files:[file]})){await navigator.share({files:[file],title:'Forty Hadeeth backup'});msg('Backup ready. Keep the file somewhere safe.',1);return}}catch(e){if(e&&e.name=='AbortError')return}
+    const a=document.createElement('a');a.href=URL.createObjectURL(file);a.download=name;document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},1000);
+    msg('Backup saved to your downloads as '+name+'.',1);
+  };
+  $('#bkLoad').onclick=()=>$('#bkFile').click();
+  $('#bkFile').onchange=e=>{
+    const f=e.target.files[0];e.target.value='';if(!f)return;
+    f.text().then(t=>{
+      let j;try{j=JSON.parse(t)}catch(_){j=null}
+      if(!j||j.app!=='al-arbaoon-an-nawawiyyah'||!j.data||typeof j.data!='object')return msg('This file is not a backup from this app.',0);
+      $('#bkMsg').innerHTML=`<div class="ask" style="margin:10px 0 0"><span>Restore the backup from ${esc(j.date||'')}? This replaces the progress on this phone.</span><span class="askb"><button id="rsNo">Cancel</button><button id="rsYes" class="danger">Yes, restore</button></span></div>`;
+      $('#rsNo').onclick=()=>{$('#bkMsg').innerHTML=''};
+      $('#rsYes').onclick=()=>{
+        Object.keys(localStorage).filter(k=>k.startsWith('arb.')).forEach(k=>localStorage.removeItem(k));
+        Object.entries(j.data).forEach(([k,v])=>{if(typeof v=='string')localStorage.setItem('arb.'+k,v)});
+        location.hash='settings';location.reload();
+      };
+    });
+  };
 }
 function about(){
   stop();header(null,{ar:'عَنِ التَّطْبِيقِ',en:'About this app',back:'home'});
