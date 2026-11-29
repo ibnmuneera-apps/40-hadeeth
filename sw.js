@@ -26,7 +26,7 @@ self.addEventListener('fetch',e=>{
   e.respondWith((async()=>{
     const c=await caches.open(VERSION);
     const key=r.mode==='navigate'?'./':r;
-    if(fresh){try{const n=await fetch(r);if(n.ok)c.put(key,n.clone());return n}catch(x){return (await c.match(key,{ignoreSearch:true}))||(await c.match('./'))||Response.error()}}
+    if(fresh){try{const n=await fetch(r,{cache:'no-cache'});if(n.ok)c.put(key,n.clone());return n}catch(x){return (await c.match(key,{ignoreSearch:true}))||(await c.match('./'))||Response.error()}}
     const hit=await c.match(r,{ignoreSearch:true});if(hit)return hit;
     try{const n=await fetch(r);if(n.ok)c.put(r,n.clone());return n}catch(x){return Response.error()}
   })());
