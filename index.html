@@ -74,11 +74,11 @@ main{max-width:860px;margin:0 auto;padding:16px max(16px,env(safe-area-inset-lef
 .card .t{font-size:21px;font-weight:700;line-height:1.9}
 .card .f{font-size:20px;color:var(--matn);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;line-height:2;padding-block:2px}
 .sec{font-size:14px;color:var(--soft);margin:20px 0 8px;font-weight:600}
-.tiles{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));grid-auto-rows:1fr;gap:12px;max-width:560px;margin:0 auto}
+.tiles{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));grid-auto-rows:auto;gap:12px;max-width:560px;margin:0 auto}
 .tile{display:flex;flex-direction:column;align-items:center;justify-content:flex-start;gap:12px;text-align:center;padding:22px 10px 16px;border-radius:20px;min-height:178px;background:var(--tile);border:1px solid var(--line)}
 .tile.wide{grid-column:1/-1;aspect-ratio:auto;flex-direction:row;min-height:96px;gap:16px}
 .tile.wide .tt{text-align:start}
-@media(min-width:700px){.tiles{grid-auto-rows:auto}.tile.t10{grid-column:1/-1;flex-direction:row;min-height:0;padding:16px 18px;gap:16px}.tile.t10 .tt{text-align:start}}
+@media(min-width:700px){.tiles{grid-auto-rows:auto}.tiles .tile.t10 .tt span{min-height:0}.tiles .tile.t10{justify-content:flex-start;align-items:center;grid-column:1/-1;flex-direction:row;min-height:0;padding:16px 18px;gap:16px}.tile.t10 .tt{text-align:start}}
 .tcard{display:block}.tcard .tbtns{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
 .tbtns a{word-break:break-all;display:inline-flex;align-items:center;min-height:44px;padding:0 16px;border-radius:10px;border:1px solid var(--line);background:var(--bg);color:inherit;text-decoration:none;font-weight:600}
 .lwrap{grid-template-columns:1fr!important;grid-auto-rows:auto!important;margin-top:12px}
@@ -94,6 +94,9 @@ main{max-width:860px;margin:0 auto;padding:16px max(16px,env(safe-area-inset-lef
 .ti .ring circle:last-child{stroke:#fff}
 .tt b{display:block;font-size:18px;line-height:1.25}
 .tt span{color:var(--soft);font-size:14px}
+.tiles .tile{justify-content:flex-start;min-height:0;padding:20px 10px 18px}
+.tiles .tile .tt b{font-size:17px}
+.tiles .tile .tt span{display:block;line-height:1.45;min-height:2.9em}
 @media(min-width:700px){.tiles{grid-template-columns:repeat(3,minmax(0,1fr));max-width:760px}.tile.wide{grid-column:auto;aspect-ratio:auto;flex-direction:column}.tile.wide .tt{text-align:center}}
 .hero{text-align:center;font-size:30px;color:var(--matn);line-height:2;margin:4px 0 14px}
 .btool{display:flex;gap:6px;align-items:center;flex-wrap:wrap;position:sticky;top:var(--hh,64px);background:var(--bg);padding:8px 0;z-index:4}
@@ -328,15 +331,15 @@ function homePage(){
   <div class="hero ar">بِسْمِ اللَّهِ الرَّحْمَنِ الرَّحِيمِ</div>
   ${streak()?`<p class="streak"><b>${streak()}-day streak</b> · keep it going!</p>`:''}
   <div class="tiles">
-   ${tile('list',svg('book'),'The Hadeeth','All 50')}
+   ${tile('list',svg('book'),'The Hadeeth','All 50, in Arabic and English')}
    ${tile('benefits',svg('gem'),'Benefits','Fawaa\u2019id of each hadeeth')}
    ${tile('cards',svg('cards'),'Flashcards','By hadeeth or the whole book')}
    ${tile('tests',svg('test'),'Test Yourself','Vocabulary, hadeeth and benefits')}
    ${tile('listen',svg('play'),'Listen','Recitations of the hadeeth on YouTube')}
-   ${tile('guidelines',svg('guide'),'Etiquettes','Of seeking knowledge')}
-   ${tile('book',svg('page'),'The Book (Arabic)','The printed pages')}
-   ${tile('ebook',svg('epage'),'The Book (English)','The translated pages')}
-   ${tile('teachers',svg('teacher'),'Find a Teacher','Memorize with a teacher and earn an ijaazah')}
+   ${tile('guidelines',svg('guide'),'Etiquettes','Of the student of knowledge')}
+   ${tile('book',svg('page'),'The Book (Arabic)','The printed pages of the original')}
+   ${tile('ebook',svg('epage'),'The Book (English)','The pages translated into English')}
+   ${tile('teachers',svg('teacher'),'Find a Teacher','Memorize and earn an ijaazah')}
    ${tile('settings',svg('gear'),'App Settings','Color, text size, night mode, backup','t10')}
   </div>
   <p class="note">Text: al-Arbaʿoon an-Nawawiyyah with the addition of Ibn Rajab, from the copy of Shaykh ʿAbdul-Muhsin al-Qaasim (may Allaah preserve him) in Mutoon Taalib al-ʿIlm.</p>
@@ -579,7 +582,7 @@ function testsHome(){
   $('#main').innerHTML=`<div class="tiles">
    ${tile('tests-v',svg('cards'),'Vocabulary Test','Arabic word → English meaning')}
    ${tile('tests-h',svg('test'),'Hadeeth Test','Narrator, wording and meaning')}
-   ${tile('tests-b',svg('gem'),'Benefits Test','From Shaykh al-⁠Fawzaan’s explanation')}
+   ${tile('tests-b',svg('gem'),'Benefits Test','From al-⁠Fawzaan’s explanation')}
   </div>${Object.keys(best).length?`<div style="margin-top:14px">${rsHTML('all','Your scores in all three tests','Clear all your scores in the Vocabulary, Hadeeth and Benefits Tests?')}</div>`:''}`;
   bindRs('all',()=>true,testsHome,()=>{qz=vz=bz=null});
   document.querySelectorAll('[data-go]').forEach(b=>b.onclick=()=>go(b.dataset.go));
