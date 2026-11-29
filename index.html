@@ -546,7 +546,7 @@ const vCount=k=>{const w=vSet(k).reduce((t,h)=>t+h.vocab.length,0);return /^\d+$
 function vtestMenu(){
   stop();header(null,{ar:'اِخْتِبَارُ المُفْرَدَاتِ',en:'Vocabulary Test',back:'tests'});
   const bl=k=>best['v-'+k]!=null?' · best: '+best['v-'+k]+' correct out of '+vCount(k):'';
-  const opt=(k,n,t)=>`<button class="card" data-go="v-${k}"><span class="num">${n}</span><span class="t" style="font-size:18px;line-height:1.35">${t}</span><span class="note" style="margin:0">10 random words${bl(k)}</span></button>`;
+  const opt=(k,n,t)=>{const full=vSet(k).every(h=>best['v-'+h.n]!=null&&best['v-'+h.n]==h.vocab.length);return `<button class="card ${full?'done':''}" data-go="v-${k}"><span class="num">${full?'✓':n}</span><span class="t" style="font-size:18px;line-height:1.35">${t}</span><span class="note" style="margin:0">10 random words${bl(k)}</span></button>`}
   const vDone=DATA.filter(h=>best['v-'+h.n]!=null).length,vAny=Object.keys(best).some(k=>/^v-/.test(k));
   $('#main').innerHTML=(vAny?rsHTML('vall',vDone+' of 50 hadeeth tests completed','Clear all your Vocabulary Test scores?'):'')+`<p class="note" style="margin:2px 0 10px">See an Arabic word and choose its English meaning.</p>
   <div class="list">${opt('all',50,'The whole book')}${opt('nw',42,'Imaam an-Nawawi’s forty-two')}${opt('rj',8,'The addition of Ibn Rajab')}</div>
@@ -633,9 +633,10 @@ function bquiz(k){
 function cardsMenu(){
   stop();header(null,{ar:'البِطَاقَاتُ',en:'Flashcards',back:'home'});
   const w=a=>a.reduce((t,h)=>t+h.vocab.length,0),nw=DATA.filter(h=>!h.rajab),rj=DATA.filter(h=>h.rajab);
-  const opt=(k,n,t,f)=>`<button class="card" data-go="cards-${k}"><span class="num">${n}</span><span class="t" style="font-size:18px;line-height:1.35">${t}</span><span class="note" style="margin:0">${f}</span></button>`;
-  $('#main').innerHTML=`<div class="list">${opt('all',50,'The whole book',w(DATA)+' words')}${opt('nw',42,'Imaam an-Nawawi’s forty-two',w(nw)+' words')}${opt('rj',8,'The addition of Ibn Rajab',w(rj)+' words')}</div>
-  <div class="sec">One hadeeth</div><div class="list">${DATA.map(h=>`<button class="card" data-go="cards-${h.n}"><span class="num">${h.n}</span><span class="t ar">${esc(h.title)}</span><span class="note" style="margin:0">${h.vocab.length} ${h.vocab.length==1?'word':'words'}</span></button>`).join('')}</div>`;
+  const kn=a=>a.reduce((t,h)=>t+h.vocab.filter(v=>KNOWN[wkey({...v,n:h.n})]).length,0);
+  const opt=(k,n,t,a)=>{const c=w(a),m=kn(a),full=c&&m==c;return `<button class="card ${full?'done':''}" data-go="cards-${k}"><span class="num">${full?'✓':n}</span><span class="t" style="font-size:18px;line-height:1.35">${t}</span><span class="note" style="margin:0">${c} words${m?' · '+m+' known':''}</span></button>`};
+  $('#main').innerHTML=`<div class="list">${opt('all',50,'The whole book',DATA)}${opt('nw',42,'Imaam an-Nawawi’s forty-two',nw)}${opt('rj',8,'The addition of Ibn Rajab',rj)}</div>
+  <div class="sec">One hadeeth</div><div class="list">${DATA.map(h=>{const c=h.vocab.length,kn=h.vocab.filter(v=>KNOWN[wkey({...v,n:h.n})]).length,full=c&&kn==c;return `<button class="card ${full?'done':''}" data-go="cards-${h.n}"><span class="num">${full?'✓':h.n}</span><span class="t ar">${esc(h.title)}</span><span class="note" style="margin:0">${c} ${c==1?'word':'words'}${kn?' · '+kn+' known':''}</span></button>`}).join('')}</div>`;
   document.querySelectorAll('[data-go]').forEach(b=>b.onclick=()=>go(b.dataset.go));
 }
 function deckPage(k){
