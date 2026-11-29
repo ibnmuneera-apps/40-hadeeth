@@ -676,7 +676,7 @@ const LISTEN=[
  {id:'ghamidi',ar:'سعد الغامدي',en:'Shaykh Saʿd al-Ghaamidi',src:'Love Muslim',list:'PLNC_XdIcZ6rosyIfy_Q0vRA_5BXIEZLwY',n:42},
  {id:'tibyan',ar:'منصة تبيان القرآنية',en:'Tibyan Quranic Platform',src:'Tibyan Quranic Platform',list:'PLrj98ag55n0CvcMW_AfEdn2oc2IJmb4hO',n:42},
  {id:'nufays',ar:'أحمد النفيس',en:'Aḥmad an-Nufays',src:'Nibras Insan Charity Association',list:'PL9LhdwtGvkd_05OgHNzTl8x_tp_g3P8Pe',n:50},
- {id:'seeni',ar:'عبد العزيز الصيني',en:'ʿAbdul-ʿAzeez aṣ-Ṣeeni',src:'Jeel al-Qur’aan',list:'PLFfOTwBPDZn7EHbkteT8LvlXIWCmliPYJ',n:44,videos:1},
+ {id:'seeni',ar:'عبد العزيز الصيني',en:'ʿAbdul-ʿAzeez aṣ-Ṣeeni',src:'Jeel al-Qur’aan',list:'PLFfOTwBPDZn7EHbkteT8LvlXIWCmliPYJ',n:42,off:1},
  {id:'single',en:'Single video',src:'YouTube',vid:'eVEhttrb2NE',n:1}];
 const lDesc=p=>p.vid?'One video · reciter not yet confirmed':p.videos?`Videos 1–${p.n} · from the YouTube channel ${esc(p.src)}`:`Hadeeth 1–${p.n} · from the YouTube channel ${esc(p.src)}`;
 function listenMenu(){
@@ -706,10 +706,10 @@ function listenPage(id){
       if(p.vid){if(ytPl&&ytPl.loadVideoById){ytPl.loadVideoById(p.vid);return}
         $('#ytb').innerHTML='<div id="ytp"></div>';
         ytPl=new YT.Player('ytp',{host:'https://www.youtube-nocookie.com',videoId:p.vid,playerVars:{rel:0,playsinline:1,autoplay:1}});return}
-      if(ytPl&&ytPl.loadPlaylist){ytPl.loadPlaylist({list:p.list,listType:'playlist',index:n-1});return}
+      if(ytPl&&ytPl.loadPlaylist){ytPl.loadPlaylist({list:p.list,listType:'playlist',index:n-1+(p.off||0)});return}
       $('#ytb').innerHTML='<div id="ytp"></div>';
-      ytPl=new YT.Player('ytp',{host:'https://www.youtube-nocookie.com',playerVars:{listType:'playlist',list:p.list,index:n-1,rel:0,playsinline:1,autoplay:1},
-        events:{onReady:e=>{try{e.target.playVideoAt(n-1)}catch(_){}}}});
+      ytPl=new YT.Player('ytp',{host:'https://www.youtube-nocookie.com',playerVars:{listType:'playlist',list:p.list,index:n-1+(p.off||0),rel:0,playsinline:1,autoplay:1},
+        events:{onReady:e=>{try{e.target.playVideoAt(n-1+(p.off||0))}catch(_){}}}});
     }).catch(()=>{$('#ytb').innerHTML='<div class="ytph">The player could not load. Check your internet connection.</div>'});
   });
 }
