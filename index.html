@@ -12,7 +12,7 @@
 /* VOICE everyday study tool, calm and respectful, like a well-made matn booklet
    IDEA the printed matn of the edition: black narration, magenta for the Prophet's ﷺ words
    PICTURE the hadith text itself, set large, every phrase a tappable portion
-   COLOUR white paper, near-black ink, deep plum band, the edition's magenta as accent
+   COLOR white paper, near-black ink, deep plum band, the edition's magenta as accent
    TYPE Noto Naskh Arabic (Amiri only for ﷺ, Amiri Quran for verses), Source Serif 4 for English, Inter for controls
    LAYOUT one column; plum top bar, text, text below; same on phone */
 @font-face{font-family:"Inter";src:url(fonts/inter-400.woff2) format("woff2");font-weight:400;font-display:swap;unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}
@@ -31,7 +31,11 @@
 @font-face{font-family:Naskh;src:url(fonts/naskh.woff2) format("woff2");font-weight:400;font-display:swap}
 @font-face{font-family:Naskh;src:url(fonts/naskh-bold.woff2) format("woff2");font-weight:700;font-display:swap}
 @font-face{font-family:"Amiri Quran";src:url(fonts/amiri-quran.woff2) format("woff2");font-display:swap}
-:root{color-scheme:light dark;--bg:light-dark(#ffffff,#141013);--ink:light-dark(#1b1619,#efe8ec);--soft:light-dark(#6d6168,#a99ca4);--line:light-dark(#ece4e8,#2c2329);--panel:light-dark(#faf6f8,#1c161a);--band:light-dark(#7a0a45,#8c1453);--matn:light-dark(#d10a6f,#ff5fae);--sel:light-dark(#ffd6eb,#5a1a3b);--play:light-dark(#fff2b3,#55470f);--ok:light-dark(#0f7b4f,#4fd39a);--tile:light-dark(#faf6f8,#1c161a)}
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#141013);--ink:light-dark(#1b1619,#efe8ec);--soft:light-dark(#6d6168,#a99ca4);--line:light-dark(#ece4e8,#2c2329);--panel:light-dark(#faf6f8,#1c161a);--band:light-dark(#7a0a45,#8c1453);--matn:light-dark(#d10a6f,#ff5fae);--sel:light-dark(#ffd6eb,#5a1a3b);--play:light-dark(#fff2b3,#55470f);--ok:light-dark(#0f7b4f,#4fd39a);--tile:light-dark(#faf6f8,#1c161a);--hdr:light-dark(#7a0a45,#2a0b1c)}
+:root[data-color=emerald]{--hdr:light-dark(#0f4d3a,#0b2a21);--band:light-dark(#136b4f,#1f8a66);--line:light-dark(#e3ebe6,#22302a);--panel:light-dark(#f6f9f7,#151c19);--tile:light-dark(#f6f9f7,#151c19);--soft:light-dark(#5f6b65,#9eaba4);--bg:light-dark(#ffffff,#0f1412);--ink:light-dark(#16201b,#e8efeb)}
+:root[data-color=navy]{--hdr:light-dark(#1b2e57,#0f1a33);--band:light-dark(#1b2e57,#3d5a99);--line:light-dark(#e3e7ef,#242a36);--panel:light-dark(#f6f8fb,#151922);--tile:light-dark(#f6f8fb,#151922);--soft:light-dark(#5d6676,#a0a8b8);--bg:light-dark(#ffffff,#0f121a);--ink:light-dark(#151a24,#e9ecf2)}
+.clr button{display:inline-flex;align-items:center;gap:7px}
+.clr i{width:14px;height:14px;border-radius:50%;display:inline-block;border:1px solid rgba(255,255,255,.5)}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
 html,body{min-height:100%}
@@ -42,7 +46,7 @@ button:focus-visible,select:focus-visible,a:focus-visible{outline:3px solid var(
 button[disabled]{opacity:.45;cursor:default}
 .ar{font-family:Naskh,"Traditional Arabic",serif;direction:rtl}
 .saw{font-family:Amiri,serif}
-header{background:light-dark(#7a0a45,#2a0b1c);color:#fff;padding:10px max(16px,env(safe-area-inset-left)) 10px max(16px,env(safe-area-inset-right));padding-top:max(10px,env(safe-area-inset-top));position:sticky;top:0;z-index:5}
+header{background:var(--hdr);color:#fff;padding:10px max(16px,env(safe-area-inset-left)) 10px max(16px,env(safe-area-inset-right));padding-top:max(10px,env(safe-area-inset-top));position:sticky;top:0;z-index:5}
 .hrow{display:flex;align-items:center;gap:10px;max-width:860px;margin:0 auto}
 .hrow h1{font-size:17px;margin:0;flex:1;font-weight:600;line-height:1.2;text-align:center}
 .hrow h1 .ar{font-size:24px;font-weight:700;display:block;line-height:1.9;margin-bottom:4px}
@@ -215,7 +219,9 @@ let cur=null,sel=null,hideMode=false;
 let testLv=store.get('tlv','some');if(testLv!='all')testLv='some';
 /* night mode */
 let theme=store.get('theme','auto');
-const applyTheme=()=>{document.documentElement.style.colorScheme=theme=='auto'?'light dark':theme;const dk=theme=='dark'||(theme=='auto'&&matchMedia('(prefers-color-scheme: dark)').matches);const m=document.querySelector('meta[name=theme-color]');if(m)m.content=dk?'#2a0b1c':'#7a0a45'};
+let color=store.get('color','maroon');
+const HDR={maroon:['#7a0a45','#2a0b1c'],emerald:['#0f4d3a','#0b2a21'],navy:['#1b2e57','#0f1a33']};
+const applyTheme=()=>{if(color=='maroon')delete document.documentElement.dataset.color;else document.documentElement.dataset.color=color;document.documentElement.style.colorScheme=theme=='auto'?'light dark':theme;const dk=theme=='dark'||(theme=='auto'&&matchMedia('(prefers-color-scheme: dark)').matches);const m=document.querySelector('meta[name=theme-color]');if(m)m.content=(HDR[color]||HDR.maroon)[dk?1:0]};
 applyTheme();
 /* daily streak: a day counts when you study (open a hadeeth, flashcards or a test) */
 let DAYS=store.get('days',[]);
@@ -238,7 +244,7 @@ function testRun(r,ctr){
   }).join('');
 }
 
-/* split each paragraph into portions at punctuation; keep run colouring */
+/* split each paragraph into portions at punctuation; keep run coloring */
 function segs(h){
   if(h._segs)return h._segs;
   const out=[];let id=0;
@@ -298,9 +304,11 @@ function homePage(){
   </div>
   <p class="note">Text: al-Arbaʿoon an-Nawawiyyah with the addition of Ibn Rajab, from the copy of Shaykh ʿAbdul-Muhsin al-Qaasim (may Allaah preserve him) in Mutoon Taalib al-ʿIlm.</p>
   <p class="brand">Ibn Muneera Apps</p>
+  <div class="theme"><div class="seg2 clr" id="clr" role="group" aria-label="Color">${[['maroon','Maroon','#7a0a45'],['emerald','Emerald','#136b4f'],['navy','Navy','#1b2e57']].map(([k,l,c])=>`<button data-cl="${k}" aria-pressed="${color==k}"><i style="background:${c}"></i>${l}</button>`).join('')}</div></div>
   <div class="theme"><div class="seg2" id="thm" role="group" aria-label="Night mode">${[['auto','Auto'],['light','Day'],['dark','Night']].map(([k,l])=>`<button data-th="${k}" aria-pressed="${theme==k}">${l}</button>`).join('')}</div></div>
   <p class="aboutlnk"><button class="lnk" data-go="about">About this app</button></p>`;
   document.querySelectorAll('[data-go]').forEach(b=>b.onclick=()=>go(b.dataset.go));
+  document.querySelectorAll('[data-cl]').forEach(b=>b.onclick=()=>{color=b.dataset.cl;store.set('color',color);applyTheme();document.querySelectorAll('[data-cl]').forEach(x=>x.setAttribute('aria-pressed',x.dataset.cl==color))});
   document.querySelectorAll('[data-th]').forEach(b=>b.onclick=()=>{theme=b.dataset.th;store.set('theme',theme);applyTheme();document.querySelectorAll('[data-th]').forEach(x=>x.setAttribute('aria-pressed',x.dataset.th==theme))});
 }
 function hcard(h){return `<button class="card ${done.has(h.n)?'done':''}" data-go="h${h.n}"><span class="num">${done.has(h.n)?'✓':h.n}</span><span class="t ar">${esc(h.title)}</span><span class="f ar">${esc(firstMatn(h))}</span></button>`}
@@ -329,12 +337,12 @@ function list(){
 function progress(){
   stop();header(null,{ar:'تَقَدُّمِي',en:'My progress',back:'home'});
   const left=DATA.filter(h=>!done.has(h.n)),got=DATA.filter(h=>done.has(h.n));
-  $('#main').innerHTML=`<div class="prog">${ring(done.size)}<div><b>${done.size} of 50</b>hadeeth marked as memorised<br><span class="note">An-Nawawi’s 42: ${got.filter(h=>!h.rajab).length} · Ibn Rajab’s 8: ${got.filter(h=>h.rajab).length}</span></div></div>
+  $('#main').innerHTML=`<div class="prog">${ring(done.size)}<div><b>${done.size} of 50</b>hadeeth marked as memorized<br><span class="note">An-Nawawi’s 42: ${got.filter(h=>!h.rajab).length} · Ibn Rajab’s 8: ${got.filter(h=>h.rajab).length}</span></div></div>
   <div class="prog" style="margin-top:10px"><div><b style="font-size:22px">Daily streak: ${streak()} ${streak()==1?'day':'days'}</b>Best: ${bestStreak()} ${bestStreak()==1?'day':'days'}<br><span class="note">A day counts when you open a hadeeth, the flashcards or a test.</span></div></div>
   ${(()=>{const due=dueList();return due.length?`<div class="sec">To revise today (${due.length})</div><div class="list">${due.map(n=>{const h=DATA[n-1];return `<div class="revrow">${hcard(h)}<button class="know revbtn" data-rev="${n}">Revised</button></div>`}).join('')}</div><p class="note">Recite each one (to your teacher or with “Test me”), then tap Revised. The next revision comes after a longer gap: 1, 3, 7, 14, then every 30 days.</p>`:(done.size?'<p class="note">Nothing to revise today. Maa shaa’ Allaah!</p>':'')})()}
-  <p class="note">Mark a hadeeth as memorised with the “Memorised?” button on its reading page.</p>
-  ${left.length?`<div class="sec">Not memorised yet (${left.length})</div><div class="list">${left.map(hcard).join('')}</div>`:'<p class="empty">All 50 are marked as memorised. Maa shaa’ Allaah!<br><button class="know" data-go="complete" style="margin-top:12px">See your completion page</button></p>'}
-  ${got.length?`<div class="sec">Memorised (${got.length})</div><div class="list">${got.map(hcard).join('')}</div>`:''}`;
+  <p class="note">Mark a hadeeth as memorized with the “Memorized?” button on its reading page.</p>
+  ${left.length?`<div class="sec">Not memorized yet (${left.length})</div><div class="list">${left.map(hcard).join('')}</div>`:'<p class="empty">All 50 are marked as memorized. Maa shaa’ Allaah!<br><button class="know" data-go="complete" style="margin-top:12px">See your completion page</button></p>'}
+  ${got.length?`<div class="sec">Memorized (${got.length})</div><div class="list">${got.map(hcard).join('')}</div>`:''}`;
   document.querySelectorAll('[data-go]').forEach(b=>b.onclick=()=>go(b.dataset.go));
   document.querySelectorAll('[data-rev]').forEach(b=>b.onclick=()=>{const n=+b.dataset.rev,r=REV[n]||{s:0};const s2=Math.min((r.s||0)+1,STEPS.length-1);REV[n]={s:s2,d:today()+STEPS[s2]};store.set('rev',REV);progress()});
 }
@@ -386,12 +394,12 @@ function ebook(start){
 function complete(){
   stop();if(done.size<50)return go('progress');
   header(null,{ar:'مَا شَاءَ اللَّهُ',en:'Maa shaa’ Allaah!',back:'progress'});
-  $('#main').innerHTML=`<div class="cdone">${ring(50,110)}<b>50 of 50</b><span>You have memorised <i style="white-space:nowrap">al-Arbaʿoon an-Nawawiyyah</i>, with the addition of <span style="white-space:nowrap">Imaam Ibn Rajab</span>.</span></div>
+  $('#main').innerHTML=`<div class="cdone">${ring(50,110)}<b>50 of 50</b><span>You have memorized <i style="white-space:nowrap">al-Arbaʿoon an-Nawawiyyah</i>, with the addition of <span style="white-space:nowrap">Imaam Ibn Rajab</span>.</span></div>
   <div class="bbox"><ol class="blist cduaa">
    <li>May Allaah reward you for your efforts.</li>
    <li>May Allaah continue to grant you success.</li>
    <li>May Allaah increase you in beneficial knowledge.</li>
-   <li>May Allaah make what you have memorised a means of benefit for you, in this life and in the Hereafter.</li>
+   <li>May Allaah make what you have memorized a means of benefit for you, in this life and in the Hereafter.</li>
    <li>May Allaah make you of those who act upon what they know.</li>
   </ol></div>
   <p class="note" style="text-align:center">Keep revising them so they stay with you, and keep reciting them to your teacher.</p>
@@ -403,10 +411,10 @@ function about(){
   stop();header(null,{ar:'عَنِ التَّطْبِيقِ',en:'About this app',back:'home'});
   const L=(u,t)=>`<li><a href="${u}" target="_blank" rel="noopener">${t}</a></li>`;
   $('#main').innerHTML=`<div class="bbox" style="margin-top:4px"><p class="bintro">al-Arbaʿoon an-Nawawiyyah</p>
-  <p class="gclose">The Forty Hadeeth of Imaam an-Nawawi, with the addition of Imaam Ibn Rajab. A tool to help students of knowledge memorise and understand these hadeeth: the Arabic text with full ḥarakaat, an English translation, vocabulary, flashcards, tests, benefits and the etiquettes of seeking knowledge.</p>
+  <p class="gclose">The Forty Hadeeth of Imaam an-Nawawi, with the addition of Imaam Ibn Rajab. A tool to help students of knowledge memorize and understand these hadeeth: the Arabic text with full ḥarakaat, an English translation, vocabulary, flashcards, tests, benefits and the etiquettes of seeking knowledge.</p>
   <p class="gclose" style="margin-top:10px">The Arabic text is from the copy of Shaykh ʿAbdul-Muḥsin al-Qaasim (may Allaah preserve him) in Mutoon Ṭaalib al-ʿIlm.</p></div>
   <div class="bbox"><p class="bintro">Privacy</p>
-  <p class="gclose">This app does not collect any personal information. There are no accounts, no ads and no tracking. Your progress (memorised hadeeth, known words and test scores) is saved only on your own device.</p></div>
+  <p class="gclose">This app does not collect any personal information. There are no accounts, no ads and no tracking. Your progress (memorized hadeeth, known words and test scores) is saved only on your own device.</p></div>
   <div class="bbox"><p class="bintro">Contact</p>
   <ul class="alist">${L('mailto:Ibnmuneera@gmail.com','Email: Ibnmuneera@gmail.com')}${L('https://t.me/ibnmuneera','Telegram message: @ibnmuneera')}</ul></div>
   <div class="bbox"><p class="bintro">Social media</p>
@@ -521,7 +529,7 @@ function read(h){
     <button id="inBook">See it in the book</button>
     <button id="shr">Share</button>
     <span class="sp"></span>
-    <button class="done-btn" id="dn" aria-pressed="${done.has(h.n)}">${done.has(h.n)?'✓ Memorised':'Memorised?'}</button>
+    <button class="done-btn" id="dn" aria-pressed="${done.has(h.n)}">${done.has(h.n)?'✓ Memorized':'Memorized?'}</button>
   </div>
   ${hideMode?`<div class="seg2 tlv" id="tlv">${[['some','Some words'],['all','All hidden']].map(([k,l])=>`<button data-l="${k}" aria-pressed="${testLv==k}">${l}</button>`).join('')}</div>`:''}
   <p class="note" id="hint">${hideMode?({some:'Every other word is hidden.',all:'The whole text is hidden.'}[testLv])+' Recite the hadeeth from memory, then tap a word to check it. Allaah’s name is always shown.':'Tap a phrase to highlight it. Tap a second phrase to highlight everything up to it.'}</p>
