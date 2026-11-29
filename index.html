@@ -78,6 +78,15 @@ main{max-width:860px;margin:0 auto;padding:16px max(16px,env(safe-area-inset-lef
 .tile{display:flex;flex-direction:column;align-items:center;justify-content:flex-start;gap:12px;text-align:center;padding:22px 10px 16px;border-radius:20px;min-height:178px;background:var(--tile);border:1px solid var(--line)}
 .tile.wide{grid-column:1/-1;aspect-ratio:auto;flex-direction:row;min-height:96px;gap:16px}
 .tile.wide .tt{text-align:start}
+.tile.lin{display:none}
+@media(min-width:700px){.tile.lin{display:flex}.lwrap{display:none!important}}
+.lwrap{grid-template-columns:1fr!important;grid-auto-rows:auto!important;margin-top:12px}
+.tile.lw{flex-direction:row!important;min-height:0!important;aspect-ratio:auto!important;padding:16px 18px!important;gap:16px}
+.tile.lw .tt{text-align:start!important}
+.ytbox{position:relative;width:100%;aspect-ratio:16/9;border-radius:14px;overflow:hidden;background:#000;margin:4px 0 8px}
+.ytbox iframe,.ytbox>div{position:absolute;inset:0;width:100%;height:100%;border:0}
+.ytph{display:grid;place-items:center;color:#fff;text-align:center;padding:16px;font-size:15px;line-height:1.5}
+.card.playing{border-color:var(--accent);box-shadow:0 0 0 2px var(--accent) inset}
 .tile:active{transform:scale(.98)}
 .ti{flex:none;width:64px;height:64px;border-radius:18px;display:grid;place-items:center;background:var(--band);color:#fff;--tile:var(--band)}
 .ti .ring circle:first-child{stroke:rgba(255,255,255,.35)}
@@ -298,6 +307,7 @@ function header(h,o){
 }
 const ring=(n,sz=72)=>{const C=2*Math.PI*30;return `<svg class="ring" style="width:${sz}px;height:${sz}px" viewBox="0 0 72 72"><circle cx="36" cy="36" r="30" fill="none" stroke="var(--line)" stroke-width="8"/><circle cx="36" cy="36" r="30" fill="none" stroke="var(--ok)" stroke-width="8" stroke-linecap="round" stroke-dasharray="${C*n/50} ${C}" transform="rotate(-90 36 36)"/></svg>`};
 const ICON={
+ play:'<rect x="6" y="10" width="36" height="28" rx="8" fill="none" stroke="currentColor" stroke-width="3"/><path d="M20 17.5v13l11-6.5z" fill="currentColor"/>',
  gear:'<g transform="scale(2)" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></g>',
  book:'<path d="M6 8c5-2 10-2 18 2v28c-8-4-13-4-18-2z M42 8c-5-2-10-2-18 2v28c8-4 13-4 18-2z" fill="none" stroke="currentColor" stroke-width="3" stroke-linejoin="round"/>',
  cards:'<rect x="12" y="6" width="26" height="34" rx="4" fill="none" stroke="currentColor" stroke-width="3" transform="rotate(10 25 23)"/><rect x="8" y="10" width="26" height="34" rx="4" fill="var(--tile)" stroke="currentColor" stroke-width="3"/>',
@@ -324,7 +334,9 @@ function homePage(){
    ${tile('book',svg('page'),'The Book (Arabic)','The printed pages')}
    ${tile('ebook',svg('epage'),'The Book (English)','The translated pages')}
    ${tile('settings',svg('gear'),'App Settings','Color, text size, night mode, backup')}
+   ${tile('listen',svg('play'),'Listen','Recitations of the hadeeth on YouTube','lin')}
   </div>
+  <div class="tiles lwrap">${tile('listen',svg('play'),'Listen','Recitations of the hadeeth on YouTube','wide lw')}</div>
   <p class="note">Text: al-Arbaʿoon an-Nawawiyyah with the addition of Ibn Rajab, from the copy of Shaykh ʿAbdul-Muhsin al-Qaasim (may Allaah preserve him) in Mutoon Taalib al-ʿIlm.</p>
   <p class="brand">Ibn Muneera Apps</p>
   <p class="aboutlnk"><button class="lnk" data-go="about">About this app</button></p>`;
@@ -660,6 +672,38 @@ function bquiz(k){
   if(pk!=null)$('#nextq').onclick=()=>{bz.i++;bz.picked=null;bquiz(k);window.scrollTo(0,0)};
   bindRs('b1',x=>x==bk,()=>bquiz(k),()=>{bz=null});
 }
+const LISTEN=[
+ {id:'ghamidi',ar:'سعد الغامدي',en:'Shaykh Saʿd al-Ghaamidi',src:'Love Muslim',list:'PLNC_XdIcZ6rosyIfy_Q0vRA_5BXIEZLwY',n:42},
+ {id:'tibyan',ar:'منصة تبيان القرآنية',en:'Tibyan Quranic Platform',src:'Tibyan Quranic Platform',list:'PLrj98ag55n0CvcMW_AfEdn2oc2IJmb4hO',n:42}];
+function listenMenu(){
+  stop();header(null,{ar:'الاِسْتِمَاعُ',en:'Listen',back:'home'});
+  $('#main').innerHTML=`<p class="note" style="margin:2px 0 12px">Recitations of the hadeeth from YouTube. You need internet to watch them.</p>
+  <div class="list">${LISTEN.map((p,i)=>`<button class="card" data-go="listen-${p.id}"><span class="num">${i+1}</span><span class="t" style="font-size:18px;line-height:1.35">${p.en}</span><span class="note" style="margin:0">Hadeeth 1–${p.n} · from the YouTube channel ${esc(p.src)}</span></button>`).join('')}</div>
+  <p class="note" style="margin-top:14px">These recordings belong to their channels. Each video plays from YouTube.</p>`;
+  document.querySelectorAll('[data-go]').forEach(b=>b.onclick=()=>go(b.dataset.go));
+}
+let ytApi=null,ytPl=null;
+function ytReady(){if(ytApi)return ytApi;ytApi=new Promise((res,rej)=>{if(window.YT&&YT.Player)return res();window.onYouTubeIframeAPIReady=()=>res();const sc=document.createElement('script');sc.src='https://www.youtube.com/iframe_api';sc.onerror=()=>{ytApi=null;rej()};document.head.appendChild(sc)});return ytApi}
+function listenPage(id){
+  stop();const p=LISTEN.find(x=>x.id==id);if(!p)return go('listen');
+  header(null,{ar:'الاِسْتِمَاعُ',en:'Listen · '+p.en,back:'listen'});ytPl=null;
+  const row=h=>h.n<=p.n?`<button class="card" data-v="${h.n}"><span class="num">${h.n}</span><span class="t ar">${esc(h.title)}</span><span class="note" style="margin:0">Hadeeth ${h.n}</span></button>`:`<div class="card" style="opacity:.55;cursor:default"><span class="num">${h.n}</span><span class="t ar">${esc(h.title)}</span><span class="note" style="margin:0">Not recited in this playlist</span></div>`;
+  $('#main').innerHTML=`<div class="ytbox" id="ytb"><div class="ytph">Choose a hadeeth below to play it here.</div></div>
+  <p class="note" style="margin:0 0 12px">From the YouTube channel ${esc(p.src)} · <a href="https://www.youtube.com/playlist?list=${p.list}" target="_blank" rel="noopener">Open on YouTube</a></p>
+  <div class="sec">Imaam an-Nawawi’s forty-two</div><div class="list">${DATA.filter(h=>!h.rajab).map(row).join('')}</div>
+  <div class="sec">The addition of al-Haafidh Ibn Rajab</div><div class="list">${DATA.filter(h=>h.rajab).map(row).join('')}</div>`;
+  document.querySelectorAll('[data-v]').forEach(b=>b.onclick=()=>{
+    const n=+b.dataset.v;document.querySelectorAll('.card.playing').forEach(x=>x.classList.remove('playing'));b.classList.add('playing');
+    $('#ytb').scrollIntoView({behavior:'smooth',block:'start'});
+    if(!navigator.onLine){$('#ytb').innerHTML='<div class="ytph">You are offline. Connect to the internet to watch.</div>';ytPl=null;return}
+    ytReady().then(()=>{
+      if(ytPl&&ytPl.loadPlaylist){ytPl.loadPlaylist({list:p.list,listType:'playlist',index:n-1});return}
+      $('#ytb').innerHTML='<div id="ytp"></div>';
+      ytPl=new YT.Player('ytp',{host:'https://www.youtube-nocookie.com',playerVars:{listType:'playlist',list:p.list,index:n-1,rel:0,playsinline:1,autoplay:1},
+        events:{onReady:e=>{try{e.target.playVideoAt(n-1)}catch(_){}}}});
+    }).catch(()=>{$('#ytb').innerHTML='<div class="ytph">The player could not load. Check your internet connection.</div>'});
+  });
+}
 function cardsMenu(){
   stop();header(null,{ar:'البِطَاقَاتُ',en:'Flashcards',back:'home'});
   const w=a=>a.reduce((t,h)=>t+h.vocab.length,0),nw=DATA.filter(h=>!h.rajab),rj=DATA.filter(h=>h.rajab);
@@ -817,7 +861,7 @@ function route(){
   else if(r=='book'||/^book-\d+$/.test(r)){if(r=='book')bookFrom='home';book(+(r.split('-')[1]||1));return}
   else if(r=='ebook'||/^ebook-\d+$/.test(r)){if(r=='ebook')ebFrom='home';ebook(+(r.split('-')[1]||1));return}
   else if(r=='tests')testsHome();else if(r=='tests-h'){askT=null;tests()}else if(r=='tests-v')vtestMenu();else if(r=='tests-b')btestMenu();else if(/^bt-(mix|\d+)$/.test(r))bquiz(r.slice(3));else if(/^v-(all|nw|rj|\d+)$/.test(r))vquiz(r.slice(2));else if(/^t(-mix|\d+)$/.test(r)){const k=r.slice(1)=='-mix'?'mix':r.slice(1);if(qz&&qz.key!==k){qz=null}askT=null;quiz(k)}
-  else if(r=='list')list();else if(r=='guidelines')guidelines();else if(r=='benefits')benefitsList();else if(/^b\d+$/.test(r))benefit(+r.slice(1));else if(r=='about')about();else if(r=='settings')settings();else if(r=='complete')complete();else if(r=='complete-fluent')complete('fluent');else if(r=='cards')cardsMenu();else if(/^cards-(all|nw|rj|\d+)$/.test(r))deckPage(r.slice(6));else homePage();
+  else if(r=='list')list();else if(r=='guidelines')guidelines();else if(r=='benefits')benefitsList();else if(/^b\d+$/.test(r))benefit(+r.slice(1));else if(r=='about')about();else if(r=='listen')listenMenu();else if(/^listen-[a-z]+$/.test(r))listenPage(r.slice(7));else if(r=='settings')settings();else if(r=='complete')complete();else if(r=='complete-fluent')complete('fluent');else if(r=='cards')cardsMenu();else if(/^cards-(all|nw|rj|\d+)$/.test(r))deckPage(r.slice(6));else homePage();
   window.scrollTo(0,0);
   if(slideDir){const mm=$('#main');mm.classList.remove('sl','sr');void mm.offsetWidth;mm.classList.add(slideDir=='l'?'sl':'sr');slideDir=null}
 }
