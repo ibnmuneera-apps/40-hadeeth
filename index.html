@@ -166,6 +166,7 @@ main.sl{animation:sl .22s ease-out}main.sr{animation:sr .22s ease-out}
 .cduaa{list-style:none;padding:0;margin:0}
 .cduaa li{text-align:center;font-family:"Source Serif 4",Georgia,Amiri,serif;font-style:italic;font-size:17px;line-height:1.6;padding:8px 0;border-bottom:1px solid var(--line)}
 .cduaa li:last-child{border-bottom:0}
+.gclose+.gclose{margin-top:.9em}
 .theme{display:flex;justify-content:center;margin:10px 0 6px}
 .done-btn[aria-pressed=true]{background:var(--ok);color:#fff;border-color:var(--ok)}
 /* vocab */
@@ -426,9 +427,9 @@ function guidelines(){
   const g=GUIDE||{},secs=g.sections||[];let n=0;
   const saw=t=>esc(t).replace(/ﷺ/g,'<span class="saw">ﷺ</span>');
   if(!secs.length){$('#main').innerHTML='<p class="empty">The etiquettes will be added soon, in shaa’ Allaah.</p>';return}
-  $('#main').innerHTML=`<div class="bbox" style="margin-top:4px">${secs.map(s=>{const start=n+1;n+=s.items.length;return `<p class="bintro">${esc(s.head)}</p><ol class="blist gsec" start="${start}">${s.items.map(x=>`<li>${saw(x)}</li>`).join('')}</ol>`}).join('')}
+  $('#main').innerHTML=`${g.intro?`<p class="note" style="margin:2px 0 10px">${esc(g.intro)}</p>`:''}<div class="bbox" style="margin-top:4px">${secs.map(s=>{const start=n+1;n+=s.items.length;return `<p class="bintro">${esc(s.head)}</p><ol class="blist gsec" start="${start}">${s.items.map(x=>`<li>${saw(x)}</li>`).join('')}</ol>`}).join('')}
   ${g.src?`<p class="bsrc">Deduced from: <i>${esc(g.src)}</i></p>`:''}</div>
-  ${g.closing?`<div class="bbox"><p class="bintro">${esc(g.closing.head)}</p><p class="gclose">${saw(g.closing.text)}</p></div>`:''}`;
+  ${g.closing?`<div class="bbox"><p class="bintro">${esc(g.closing.head)}</p>${g.closing.text.split('\n\n').map(t=>`<p class="gclose">${saw(t)}</p>`).join('')}</div>`:''}`;
 }
 function benefitsList(){
   stop();header(null,{ar:'الفَوَائِدُ',en:'Benefits (Fawaa’id)',back:'home'});
