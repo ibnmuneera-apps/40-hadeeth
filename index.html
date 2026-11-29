@@ -34,8 +34,10 @@
 :root{color-scheme:light dark;--bg:light-dark(#ffffff,#141013);--ink:light-dark(#1b1619,#efe8ec);--soft:light-dark(#6d6168,#a99ca4);--line:light-dark(#ece4e8,#2c2329);--panel:light-dark(#faf6f8,#1c161a);--band:light-dark(#7a0a45,#8c1453);--matn:light-dark(#d10a6f,#ff5fae);--sel:light-dark(#ffd6eb,#5a1a3b);--play:light-dark(#fff2b3,#55470f);--ok:light-dark(#0f7b4f,#4fd39a);--tile:light-dark(#faf6f8,#1c161a);--hdr:light-dark(#7a0a45,#2a0b1c)}
 :root[data-color=emerald]{--hdr:light-dark(#0f4d3a,#0b2a21);--band:light-dark(#136b4f,#1f8a66);--line:light-dark(#e3ebe6,#22302a);--panel:light-dark(#f6f9f7,#151c19);--tile:light-dark(#f6f9f7,#151c19);--soft:light-dark(#5f6b65,#9eaba4);--bg:light-dark(#ffffff,#0f1412);--ink:light-dark(#16201b,#e8efeb)}
 :root[data-color=navy]{--hdr:light-dark(#1b2e57,#0f1a33);--band:light-dark(#1b2e57,#3d5a99);--line:light-dark(#e3e7ef,#242a36);--panel:light-dark(#f6f8fb,#151922);--tile:light-dark(#f6f8fb,#151922);--soft:light-dark(#5d6676,#a0a8b8);--bg:light-dark(#ffffff,#0f121a);--ink:light-dark(#151a24,#e9ecf2)}
-.clr button{display:inline-flex;align-items:center;gap:7px}
-.clr i{width:14px;height:14px;border-radius:50%;display:inline-block;border:1px solid rgba(255,255,255,.5)}
+:root[data-color=purple]{--hdr:light-dark(#4b2a80,#1d1233);--band:light-dark(#5a3597,#8b6ccc);--line:light-dark(#e7e3ef,#2a2437);--panel:light-dark(#f8f6fb,#17131f);--tile:light-dark(#f8f6fb,#17131f);--soft:light-dark(#645d71,#a59db4);--bg:light-dark(#ffffff,#110e17);--ink:light-dark(#1a1623,#ece8f3)}
+.seg2.clr{display:grid;grid-template-columns:1fr 1fr;gap:6px;border:0;background:none;padding:0;width:100%;max-width:340px}
+.clr button{display:inline-flex;align-items:center;justify-content:flex-start;gap:9px;padding:0 14px;border:1px solid var(--line)!important;border-radius:10px!important}
+.clr i{flex:none;width:14px;height:14px;border-radius:50%;display:inline-block;border:1px solid rgba(255,255,255,.5)}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
 html,body{min-height:100%}
@@ -223,7 +225,7 @@ let testLv=store.get('tlv','some');if(testLv!='all')testLv='some';
 /* night mode */
 let theme=store.get('theme','auto');
 let color=store.get('color','maroon');
-const HDR={maroon:['#7a0a45','#2a0b1c'],emerald:['#0f4d3a','#0b2a21'],navy:['#1b2e57','#0f1a33']};
+const HDR={maroon:['#7a0a45','#2a0b1c'],emerald:['#0f4d3a','#0b2a21'],navy:['#1b2e57','#0f1a33'],purple:['#4b2a80','#1d1233']};
 const applyTheme=()=>{if(color=='maroon')delete document.documentElement.dataset.color;else document.documentElement.dataset.color=color;document.documentElement.style.colorScheme=theme=='auto'?'light dark':theme;const dk=theme=='dark'||(theme=='auto'&&matchMedia('(prefers-color-scheme: dark)').matches);const m=document.querySelector('meta[name=theme-color]');if(m)m.content=(HDR[color]||HDR.maroon)[dk?1:0]};
 applyTheme();
 /* daily streak: a day counts when you study (open a hadeeth, flashcards or a test) */
@@ -406,7 +408,7 @@ function complete(){
 function settings(){
   stop();header(null,{ar:'إِعْدَادَاتُ التَّطْبِيقِ',en:'App settings',back:'home'});
   $('#main').innerHTML=`<div class="bbox"><p class="bintro">Color</p>
-  <div class="seg2 clr" id="clr" role="group" aria-label="Color">${[['maroon','Maroon','#7a0a45'],['emerald','Emerald','#136b4f'],['navy','Navy','#1b2e57']].map(([k,l,c])=>`<button data-cl="${k}" aria-pressed="${color==k}"><i style="background:${c}"></i>${l}</button>`).join('')}</div>
+  <div class="seg2 clr" id="clr" role="group" aria-label="Color">${[['maroon','Maroon','#7a0a45'],['emerald','Emerald','#136b4f'],['navy','Navy','#1b2e57'],['purple','Purple','#5a3597']].map(([k,l,c])=>`<button data-cl="${k}" aria-pressed="${color==k}"><i style="background:${c}"></i>${l}</button>`).join('')}</div>
   <p class="note" style="margin:10px 0 0">The hadeeth text stays pink in every color.</p></div>
   <div class="bbox"><p class="bintro">Arabic text size</p>
   <div class="tools" style="margin:0"><button id="aDn" aria-label="Smaller text">A−</button><button id="aUp" aria-label="Larger text">A+</button><span class="note" id="fsv" style="margin-inline-start:6px">${fs}</span></div>
