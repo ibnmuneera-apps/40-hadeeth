@@ -482,10 +482,10 @@ function benefit(n){
 let best=store.get('best',{});
 function tests(){
   stop();header(null,{ar:'اِخْتِبَارُ الأَحَادِيثِ',en:'Hadeeth Test',back:'tests'});
-  const row=h=>{const q=(QUIZ[h.n]||[]).length,b=best[h.n];return `<button class="card ${b!=null&&b==q?'done':''}" data-go="t${h.n}"><span class="num">${b!=null&&b==q?'✓':h.n}</span><span class="t ar">${esc(h.title)}</span><span class="bn">${q} questions${b!=null?' · best: '+b+' correct out of '+q:''}</span></button>`};
+  const row=h=>{const q=(QUIZ[h.n]||[]).length,b=best[h.n];return `<button class="card ${b!=null&&b==q?'done':''}" data-go="t${h.n}"><span class="num">${b!=null&&b==q?'✓':h.n}</span><span class="t ar">${esc(h.title)}</span><span class="bn">${q} questions${b!=null?' · '+b+' correct out of '+q:''}</span></button>`};
   const doneN=DATA.filter(h=>best[h.n]!=null).length,anyB=doneN||best.mix!=null;
   $('#main').innerHTML=(askT=='all'?askBox('Clear all your test scores?'):'')+`<div class="fcmeta"><span>${doneN} of 50 tests completed${anyB?' · <button class="lnk" id="rsT">Reset</button>':''}</span></div>
-  <button class="tile wide mix" data-go="t-mix"><span class="ti"><svg viewBox="0 0 48 48" width="40" height="40">${ICON.test}</svg></span><span class="tt"><b>Mixed test</b><span>10 questions from the whole book${best.mix!=null?' · best: '+best.mix+' correct out of 10':''}</span></span></button>
+  <button class="tile wide mix" data-go="t-mix"><span class="ti"><svg viewBox="0 0 48 48" width="40" height="40">${ICON.test}</svg></span><span class="tt"><b>Mixed test</b><span>10 questions from the whole book${best.mix!=null?' · '+best.mix+' correct out of 10':''}</span></span></button>
   <div class="sec">Imaam an-Nawawi’s forty-two</div><div class="list">${DATA.filter(h=>!h.rajab).map(row).join('')}</div>
   <div class="sec">The addition of al-Haafidh Ibn Rajab</div><div class="list">${DATA.filter(h=>h.rajab).map(row).join('')}</div>`;
   document.querySelectorAll('[data-go]').forEach(b=>b.onclick=()=>go(b.dataset.go));
@@ -545,12 +545,12 @@ const vTitle=k=>k=='all'?'Whole book':k=='nw'?'An-Nawawi’s 42':k=='rj'?'Ibn Ra
 const vCount=k=>{const w=vSet(k).reduce((t,h)=>t+h.vocab.length,0);return /^\d+$/.test(k)?w:Math.min(10,w)};
 function vtestMenu(){
   stop();header(null,{ar:'اِخْتِبَارُ المُفْرَدَاتِ',en:'Vocabulary Test',back:'tests'});
-  const bl=k=>best['v-'+k]!=null?' · best: '+best['v-'+k]+' correct out of '+vCount(k):'';
+  const bl=k=>best['v-'+k]!=null?' · '+best['v-'+k]+' correct out of '+vCount(k):'';
   const opt=(k,n,t)=>{const full=vSet(k).every(h=>best['v-'+h.n]!=null&&best['v-'+h.n]==h.vocab.length);return `<button class="card ${full?'done':''}" data-go="v-${k}"><span class="num">${full?'✓':n}</span><span class="t" style="font-size:18px;line-height:1.35">${t}</span><span class="note" style="margin:0">10 random words${bl(k)}</span></button>`}
   const vDone=DATA.filter(h=>best['v-'+h.n]!=null).length,vAny=Object.keys(best).some(k=>/^v-/.test(k));
   $('#main').innerHTML=(vAny?rsHTML('vall',vDone+' of 50 hadeeth tests completed','Clear all your Vocabulary Test scores?'):'')+`<p class="note" style="margin:2px 0 10px">See an Arabic word and choose its English meaning.</p>
   <div class="list">${opt('all',50,'The whole book')}${opt('nw',42,'Imaam an-Nawawi’s forty-two')}${opt('rj',8,'The addition of Ibn Rajab')}</div>
-  <div class="sec">One hadeeth</div><div class="list">${DATA.map(h=>{const c=h.vocab.length,b=best['v-'+h.n],full=b!=null&&b==c;return `<button class="card ${full?'done':''}" data-go="v-${h.n}"><span class="num">${full?'✓':h.n}</span><span class="t ar">${esc(h.title)}</span><span class="note" style="margin:0">${c} ${c==1?'word':'words'}${b!=null?' · best: '+b+' correct out of '+c:''}</span></button>`}).join('')}</div>`;
+  <div class="sec">One hadeeth</div><div class="list">${DATA.map(h=>{const c=h.vocab.length,b=best['v-'+h.n],full=b!=null&&b==c;return `<button class="card ${full?'done':''}" data-go="v-${h.n}"><span class="num">${full?'✓':h.n}</span><span class="t ar">${esc(h.title)}</span><span class="note" style="margin:0">${c} ${c==1?'word':'words'}${b!=null?' · '+b+' correct out of '+c:''}</span></button>`}).join('')}</div>`;
   document.querySelectorAll('[data-go]').forEach(b=>b.onclick=()=>go(b.dataset.go));
   bindRs('vall',k=>/^v-/.test(k),vtestMenu,()=>{vz=null});
 }
@@ -593,8 +593,8 @@ function btestMenu(){
   const ns=Object.keys(BTEST).map(Number).sort((a,b)=>a-b);
   const bm=best['b-mix'],bDone=ns.filter(n=>best['b-'+n]!=null).length,bAny=Object.keys(best).some(k=>/^b-/.test(k));
   $('#main').innerHTML=(bAny?rsHTML('ball',bDone+' of '+ns.length+' hadeeth tests completed','Clear all your Benefits Test scores?'):'')+`<p class="note" style="margin:2px 0 10px">Questions from the benefits of each hadeeth, from Shaykh Ṣaaliḥ al-Fawzaan’s explanation.</p>
-  <button class="tile wide mix" data-go="bt-mix"><span class="ti">${svg('gem')}</span><span class="tt"><b>Mixed Test</b><span>10 questions from all the benefits${bm!=null?' · best: '+bm+' correct out of 10':''}</span></span></button>
-  <div class="sec">One hadeeth</div><div class="list">${ns.map(n=>{const h=DATA[n-1],c=BTEST[n].length,b=best['b-'+n],full=b!=null&&b==c;return `<button class="card ${full?'done':''}" data-go="bt-${n}"><span class="num">${full?'✓':n}</span><span class="t ar">${esc(h.title)}</span><span class="note" style="margin:0">${c} ${c==1?'question':'questions'}${b!=null?' · best: '+b+' correct out of '+c:''}</span></button>`}).join('')}</div>
+  <button class="tile wide mix" data-go="bt-mix"><span class="ti">${svg('gem')}</span><span class="tt"><b>Mixed Test</b><span>10 questions from all the benefits${bm!=null?' · '+bm+' correct out of 10':''}</span></span></button>
+  <div class="sec">One hadeeth</div><div class="list">${ns.map(n=>{const h=DATA[n-1],c=BTEST[n].length,b=best['b-'+n],full=b!=null&&b==c;return `<button class="card ${full?'done':''}" data-go="bt-${n}"><span class="num">${full?'✓':n}</span><span class="t ar">${esc(h.title)}</span><span class="note" style="margin:0">${c} ${c==1?'question':'questions'}${b!=null?' · '+b+' correct out of '+c:''}</span></button>`}).join('')}</div>
   <p class="note" style="margin-top:14px">The benefits for Hadeeth 43–50 will be added, in shaa’ Allaah.</p>`;
   document.querySelectorAll('[data-go]').forEach(b=>b.onclick=()=>go(b.dataset.go));
   bindRs('ball',k=>/^b-/.test(k),btestMenu,()=>{bz=null});
