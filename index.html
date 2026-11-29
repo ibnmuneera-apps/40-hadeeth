@@ -674,11 +674,15 @@ function bquiz(k){
 }
 const LISTEN=[
  {id:'ghamidi',ar:'سعد الغامدي',en:'Shaykh Saʿd al-Ghaamidi',src:'Love Muslim',list:'PLNC_XdIcZ6rosyIfy_Q0vRA_5BXIEZLwY',n:42},
- {id:'tibyan',ar:'منصة تبيان القرآنية',en:'Tibyan Quranic Platform',src:'Tibyan Quranic Platform',list:'PLrj98ag55n0CvcMW_AfEdn2oc2IJmb4hO',n:42}];
+ {id:'tibyan',ar:'منصة تبيان القرآنية',en:'Tibyan Quranic Platform',src:'Tibyan Quranic Platform',list:'PLrj98ag55n0CvcMW_AfEdn2oc2IJmb4hO',n:42},
+ {id:'nufays',ar:'أحمد النفيس',en:'Aḥmad an-Nufays',src:'Nibras Insan Charity Association',list:'PL9LhdwtGvkd_05OgHNzTl8x_tp_g3P8Pe',n:50},
+ {id:'seeni',ar:'عبد العزيز الصيني',en:'ʿAbdul-ʿAzeez aṣ-Ṣeeni',src:'Jeel al-Qur’aan',list:'PLFfOTwBPDZn7EHbkteT8LvlXIWCmliPYJ',n:44,videos:1},
+ {id:'single',en:'Single video',src:'YouTube',vid:'eVEhttrb2NE',n:1}];
+const lDesc=p=>p.vid?'One video · reciter not yet confirmed':p.videos?`Videos 1–${p.n} · from the YouTube channel ${esc(p.src)}`:`Hadeeth 1–${p.n} · from the YouTube channel ${esc(p.src)}`;
 function listenMenu(){
   stop();header(null,{ar:'الاِسْتِمَاعُ',en:'Listen',back:'home'});
   $('#main').innerHTML=`<p class="note" style="margin:2px 0 12px">Recitations of the hadeeth from YouTube. You need internet to watch them.</p>
-  <div class="list">${LISTEN.map((p,i)=>`<button class="card" data-go="listen-${p.id}"><span class="num">${i+1}</span><span class="t" style="font-size:18px;line-height:1.35">${p.en}</span><span class="note" style="margin:0">Hadeeth 1–${p.n} · from the YouTube channel ${esc(p.src)}</span></button>`).join('')}</div>
+  <div class="list">${LISTEN.map((p,i)=>`<button class="card" data-go="listen-${p.id}"><span class="num">${i+1}</span><span class="t" style="font-size:18px;line-height:1.35">${p.en}</span><span class="note" style="margin:0">${lDesc(p)}</span></button>`).join('')}</div>
   <p class="note" style="margin-top:14px">These recordings belong to their channels. Each video plays from YouTube.</p>`;
   document.querySelectorAll('[data-go]').forEach(b=>b.onclick=()=>go(b.dataset.go));
 }
@@ -689,14 +693,19 @@ function listenPage(id){
   header(null,{ar:'الاِسْتِمَاعُ',en:'Listen · '+p.en,back:'listen'});ytPl=null;
   const row=h=>h.n<=p.n?`<button class="card" data-v="${h.n}"><span class="num">${h.n}</span><span class="t ar">${esc(h.title)}</span><span class="note" style="margin:0">Hadeeth ${h.n}</span></button>`:`<div class="card" style="opacity:.55;cursor:default"><span class="num">${h.n}</span><span class="t ar">${esc(h.title)}</span><span class="note" style="margin:0">Not recited in this playlist</span></div>`;
   $('#main').innerHTML=`<div class="ytbox" id="ytb"><div class="ytph">Choose a hadeeth below to play it here.</div></div>
-  <p class="note" style="margin:0 0 12px">From the YouTube channel ${esc(p.src)} · <a href="https://www.youtube.com/playlist?list=${p.list}" target="_blank" rel="noopener">Open on YouTube</a></p>
-  <div class="sec">Imaam an-Nawawi’s forty-two</div><div class="list">${DATA.filter(h=>!h.rajab).map(row).join('')}</div>
-  <div class="sec">The addition of al-Haafidh Ibn Rajab</div><div class="list">${DATA.filter(h=>h.rajab).map(row).join('')}</div>`;
+  <p class="note" style="margin:0 0 12px">${p.vid?'':'From the YouTube channel '+esc(p.src)+' · '}<a href="${p.vid?'https://www.youtube.com/watch?v='+p.vid:'https://www.youtube.com/playlist?list='+p.list}" target="_blank" rel="noopener">Open on YouTube</a></p>
+  ${p.vid?`<div class="list"><button class="card" data-v="1"><span class="num">1</span><span class="t" style="font-size:18px">Play the video</span><span class="note" style="margin:0">The full video</span></button></div>`
+   :p.videos?`<div class="list">${Array.from({length:p.n},(_,i)=>`<button class="card" data-v="${i+1}"><span class="num">${i+1}</span><span class="t" style="font-size:18px">Video ${i+1}</span><span class="note" style="margin:0">Video ${i+1} of ${p.n} in the playlist</span></button>`).join('')}</div>`
+   :`<div class="sec">Imaam an-Nawawi’s forty-two</div><div class="list">${DATA.filter(h=>!h.rajab).map(row).join('')}</div>
+  <div class="sec">The addition of al-Haafidh Ibn Rajab</div><div class="list">${DATA.filter(h=>h.rajab).map(row).join('')}</div>`}`;
   document.querySelectorAll('[data-v]').forEach(b=>b.onclick=()=>{
     const n=+b.dataset.v;document.querySelectorAll('.card.playing').forEach(x=>x.classList.remove('playing'));b.classList.add('playing');
     window.scrollTo({top:0,behavior:'smooth'});
     if(!navigator.onLine){$('#ytb').innerHTML='<div class="ytph">You are offline. Connect to the internet to watch.</div>';ytPl=null;return}
     ytReady().then(()=>{
+      if(p.vid){if(ytPl&&ytPl.loadVideoById){ytPl.loadVideoById(p.vid);return}
+        $('#ytb').innerHTML='<div id="ytp"></div>';
+        ytPl=new YT.Player('ytp',{host:'https://www.youtube-nocookie.com',videoId:p.vid,playerVars:{rel:0,playsinline:1,autoplay:1}});return}
       if(ytPl&&ytPl.loadPlaylist){ytPl.loadPlaylist({list:p.list,listType:'playlist',index:n-1});return}
       $('#ytb').innerHTML='<div id="ytp"></div>';
       ytPl=new YT.Player('ytp',{host:'https://www.youtube-nocookie.com',playerVars:{listType:'playlist',list:p.list,index:n-1,rel:0,playsinline:1,autoplay:1},
