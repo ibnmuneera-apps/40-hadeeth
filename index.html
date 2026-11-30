@@ -195,6 +195,7 @@ main.sl{animation:sl .22s ease-out}main.sr{animation:sr .22s ease-out}
 .theme{display:flex;justify-content:center;margin:10px 0 6px}
 .tools.irow{display:flex;gap:6px}
 .tools.irow button{flex:1 1 0;min-width:0}
+.bsep{border:0;border-top:1px solid var(--line);margin:20px 0 18px}
 .marks{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:0 0 10px}
 .marks button{min-height:44px;font-weight:600}
 .tools.irow button{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:5px;padding:9px 0;min-height:66px;font-size:12px;letter-spacing:-.01em;line-height:1.1;white-space:nowrap}
@@ -548,7 +549,7 @@ function benefit(n){
   $('#bk').onclick=()=>go(back);
   const b=BEN[n]||{},it=b.items||[];
   const rdBtn=()=>benRead.has(n)?'✓ Read':'Read?';
-  $('#main').innerHTML=tipHTML()+(it.length?`<div class="marks" style="grid-template-columns:1fr"><button class="done-btn" id="brd" aria-pressed="${benRead.has(n)}">${rdBtn()}</button></div>`:'')+`<div class="tr" style="border:0;margin:0;padding:0"><h2>The hadeeth in English</h2>${h.tr.map(p=>`<p>${esc(p)}</p>`).join('')}</div>
+  $('#main').innerHTML=tipHTML()+(it.length?`<div class="marks" style="grid-template-columns:1fr;margin:4px 0 0"><button class="done-btn" id="brd" aria-pressed="${benRead.has(n)}">${rdBtn()}</button></div><hr class="bsep">`:'')+`<div class="tr" style="border:0;margin:0;padding:0"><h2>The hadeeth in English</h2>${h.tr.map(p=>`<p>${esc(p)}</p>`).join('')}</div>
   <div class="bbox">${it.length&&b.intro?`<p class="bintro">${esc(b.intro)}</p>`:'<h2>Benefits</h2>'}
   ${it.length?`<ol class="blist">${it.map(x=>`<li>${esc(x).replace(/ﷺ/g,'<span class="saw">ﷺ</span>')}</li>`).join('')}</ol>${b.src?`<p class="bsrc">Deduced from: <i>${esc(b.src)}</i></p>`:''}`:`<p class="empty" style="padding:16px 0">The benefits for this hadeeth will be added soon, in shaa’ Allaah.</p>`}</div>`;
   bindTip();
