@@ -304,8 +304,9 @@ function runHTML(r){
 }
 function firstMatn(h){for(const p of h.pars)for(const r of p)if(r.m&&!r.h)return r.t.split(/\s+/).slice(0,5).join(' ');return ''}
 
+let upTo='home';
 function header(h,o){
-  const hr=$('#hrow');
+  const hr=$('#hrow');upTo=o?o.back:(h?'list':'home');
   if(!h&&!o){hr.innerHTML=`<h1><span class="ar">الأَرْبَعُونَ النَّوَوِيَّةُ</span>The Forty Hadeeth of an-Nawawi</h1>`;return}
   if(o){hr.innerHTML=`<button class="hb" id="bk" aria-label="Back">‹</button><h1><span class="ar">${o.ar}</span>${o.en}</h1><span class="hsp"></span>`;$('#bk').onclick=()=>go(o.back);return}
   hr.innerHTML=`<button class="hb" id="bk" aria-label="All hadeeth">☰</button>
@@ -626,7 +627,7 @@ function vtestMenu(){
 let vz=null;
 const shuf=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
 function startV(k){
-  const set=vSet(k),words=set.flatMap(h=>h.vocab.map(v=>({...v,n:h.n})));
+  const set=vSet(k),words=uniqW(set.flatMap(h=>h.vocab.map(v=>({...v,n:h.n}))));
   const all=DATA.flatMap(h=>h.vocab.map(v=>({...v,n:h.n})));
   const pick=shuf(words).slice(0,vCount(k));
   const qs=pick.map(w=>{
@@ -754,8 +755,8 @@ function teachersPage(){
 }
 function cardsMenu(){
   stop();header(null,{ar:'البِطَاقَاتُ',en:'Flashcards',back:'home'});
-  const w=a=>a.reduce((t,h)=>t+h.vocab.length,0),nw=DATA.filter(h=>!h.rajab),rj=DATA.filter(h=>h.rajab);
-  const kn=a=>a.reduce((t,h)=>t+h.vocab.filter(v=>KNOWN[wkey({...v,n:h.n})]).length,0);
+  const w=a=>uniqW(a.flatMap(h=>h.vocab)).length,nw=DATA.filter(h=>!h.rajab),rj=DATA.filter(h=>h.rajab);
+  const kn=a=>uniqW(a.flatMap(h=>h.vocab)).filter(v=>KNOWN[wkey(v)]).length;
   const opt=(k,n,t,a)=>{const c=w(a),m=kn(a),full=c&&m==c;return `<button class="card ${full?'done':''}" data-go="cards-${k}"><span class="num">${full?'✓':n}</span><span class="t" style="font-size:18px;line-height:1.35">${t}</span><span class="note" style="margin:0">${c} words${m?' · '+m+' known':''}</span></button>`};
   $('#main').innerHTML=`<div class="list">${opt('all',50,'The whole book',DATA)}${opt('nw',42,'Imaam an-Nawawi’s forty-two',nw)}${opt('rj',8,'The addition of Ibn Rajab',rj)}</div>
   <div class="sec">One hadeeth</div><div class="list">${DATA.map(h=>{const c=h.vocab.length,kn=h.vocab.filter(v=>KNOWN[wkey({...v,n:h.n})]).length,full=c&&kn==c;return `<button class="card ${full?'done':''}" data-go="cards-${h.n}"><span class="num">${full?'✓':h.n}</span><span class="t ar">${esc(h.title)}</span><span class="note" style="margin:0">${c} ${c==1?'word':'words'}${kn?' · '+kn+' known':''}</span></button>`}).join('')}</div>`;
@@ -768,7 +769,7 @@ function deckPage(k){
   const title=k=='all'?'Flashcards: whole book':k=='nw'?'Flashcards: an-Nawawi’s 42':k=='rj'?'Flashcards: Ibn Rajab’s 8':'Flashcards: Hadeeth '+k;
   header(null,{ar:'البِطَاقَاتُ',en:title,back:'cards'});
   $('#main').innerHTML=`<div id="tb"></div>`;
-  runDeck(/^\d+$/.test(k)?'h'+k:k,set.flatMap(h=>h.vocab.map(v=>({...v,n:h.n}))),set.length>1);
+  runDeck(/^\d+$/.test(k)?'h'+k:k,uniqW(set.flatMap(h=>h.vocab.map(v=>({...v,n:h.n})))),set.length>1);
 }
 function hadith(n,tab){
   const h=DATA[n-1];if(!h)return go('list');
@@ -839,7 +840,10 @@ function vocab(h){
 }
 
 let fc=null,KNOWN=store.get('known',{}),deckMode=store.get('deckMode','learn');
-const wkey=v=>v.n+'|'+v.a;
+const vb=a=>String(a).replace(/[\u064B-\u0652\u0670\u0640]/g,'').replace(/[ٱأإآ]/g,'ا').trim(),
+wkey=v=>vb(v.a),
+uniqW=list=>{const s=new Set();return list.filter(v=>{const k=vb(v.a);if(s.has(k))return false;s.add(k);return true})};
+(()=>{let ch=0;Object.keys(KNOWN).forEach(k=>{const i=k.indexOf('|');if(i>=0){const nk=vb(k.slice(i+1));if(KNOWN[k])KNOWN[nk]=1;delete KNOWN[k];ch=1}});if(ch)try{localStorage.setItem('arb.known',JSON.stringify(KNOWN))}catch(e){}})();
 const saveKnown=()=>store.set('known',KNOWN);
 function runDeck(key,deck,showSrc){
   const redraw=()=>{runDeck(key,deck,showSrc);window.scrollTo(0,0)};
@@ -899,7 +903,15 @@ const tipHTML=()=>store.get('swipeTip',0)?'':`<div class="tip" id="tip"><span cl
 function bindTip(){const b=$('#tipok');if(b)b.onclick=()=>{store.set('swipeTip',1);const t=$('#tip');if(t)t.remove()}}
 
 function goRep(r){if(location.hash.slice(1)===r)return;history.replaceState(null,'','#'+r);route()}
-function go(r){if(location.hash.slice(1)===r)route();else location.hash=r}
+let deep=false,appNav=false;
+function go(r){
+  const cur=location.hash.slice(1)||'home';
+  if(cur===r){route();return}
+  appNav=true;
+  if(r==='home'){if(deep){deep=false;history.back();return}history.replaceState(null,'','#home');route();appNav=false;return}
+  if(!deep){deep=true;location.hash=r;return}
+  history.replaceState(null,'','#'+r);route();appNav=false;
+}
 function route(){
   const r=location.hash.slice(1)||'home';askK=null;
   if(/^(h\d+|t-mix|t\d+|cards-|v-|bt-)/.test(r))markDay();
@@ -913,7 +925,14 @@ function route(){
   window.scrollTo(0,0);
   if(slideDir){const mm=$('#main');mm.classList.remove('sl','sr');void mm.offsetWidth;mm.classList.add(slideDir=='l'?'sl':'sr');slideDir=null}
 }
-window.addEventListener('hashchange',route);
+window.addEventListener('hashchange',()=>{
+  const r=location.hash.slice(1)||'home';
+  if(appNav){appNav=false;route();return}
+  // phone back button: go up one level, like the ‹ arrow
+  if(r==='home'&&deep){deep=false;const up=upTo;if(up&&up!=='home'){deep=true;appNav=true;location.hash=up;return}}
+  route();
+});
+(()=>{const r=location.hash.slice(1);if(r&&r!=='home'){history.replaceState(null,'','#home');history.pushState(null,'','#'+r);deep=true}})();
 if('serviceWorker' in navigator){window.addEventListener('load',()=>{try{navigator.serviceWorker.register('sw.js').catch(()=>{})}catch(e){}})}
 Promise.all([fetch('data.json').then(r=>r.json()),fetch('benefits.json').then(r=>r.json()).catch(()=>({})),fetch('quiz.json').then(r=>r.json()).catch(()=>({})),fetch('guidelines.json').then(r=>r.json()).catch(()=>({})),fetch('btest.json').then(r=>r.json()).catch(()=>({}))]).then(([d,b,qz,g,bt])=>{DATA=d;QUIZ=qz;BEN=b;GUIDE=g;BTEST=bt;route()}).catch(()=>{$('#main').innerHTML='<p class="empty">The hadeeth text could not be loaded. Please reload the page.</p>'});
 }
