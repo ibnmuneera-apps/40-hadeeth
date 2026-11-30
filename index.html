@@ -927,7 +927,7 @@ function parentOf(r){
   return 'home';
 }
 function chainOf(r){const c=[r];let p=r,n=0;while((p=parentOf(p))&&n++<8){if(c.includes(p))break;c.unshift(p)}if(c[0]!=='home')c.unshift('home');return c}
-let stk=['home'],pendingPush=null;
+let stk=['home'],pendingPush=null,pendingRep=null;
 const curR=()=>location.hash.slice(1)||'home';
 function pushChain(list){list.forEach(p=>{stk.push(p);history.pushState({i:stk.length-1},'','#'+p)})}
 function go(r){
@@ -935,8 +935,11 @@ function go(r){
   const path=chainOf(r);let k=0;
   while(k<stk.length&&k<path.length&&stk[k]===path[k])k++;
   if(k===0){k=1}
-  const n=stk.length-k,rest=path.slice(k);
-  if(n>0){pendingPush=rest;history.go(-n);return}
+  let n=stk.length-k,rest=path.slice(k);
+  // reuse the top entry instead of removing it and adding a new one (Android skips entries added without a tap)
+  if(n>0&&rest.length){n--;const r0=rest.shift();if(n>0){pendingRep=r0;pendingPush=rest;history.go(-n);return}
+    stk[stk.length-1]=r0;history.replaceState({i:stk.length-1},'','#'+r0)}
+  else if(n>0){pendingPush=[];history.go(-n);return}
   pushChain(rest);route();
 }function route(){
   const r=location.hash.slice(1)||'home';askK=null;
@@ -954,6 +957,7 @@ function go(r){
 window.addEventListener('popstate',e=>{
   const i=(e.state&&typeof e.state.i==='number')?e.state.i:0;
   stk.length=Math.min(stk.length,i+1);stk[i]=curR();if(i===0)stk[0]='home';
+  if(pendingRep){stk[stk.length-1]=pendingRep;history.replaceState({i:stk.length-1},'','#'+pendingRep);pendingRep=null}
   if(pendingPush){const p=pendingPush;pendingPush=null;pushChain(p)}
   route();
 });
