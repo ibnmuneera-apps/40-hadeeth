@@ -528,12 +528,16 @@ function guidelines(){
   ${g.src?`<p class="bsrc">Deduced from: <i>${esc(g.src)}</i></p>`:''}</div>
   ${g.closing?`<div class="bbox"><p class="bintro">${esc(g.closing.head)}</p>${g.closing.text.split('\n\n').map(t=>`<p class="gclose">${saw(t)}</p>`).join('')}</div>`:''}`;
 }
+let benRead=new Set(store.get('benRead',[])),askBR=false;
+const saveBR=()=>store.set('benRead',[...benRead]);
 function benefitsList(){
   stop();header(null,{ar:'الفَوَائِدُ',en:'Benefits (Fawaa’id)',back:'home'});
-  const row=h=>{const b=BEN[h.n]||{},k=(b.items||[]).length;return `<button class="card" data-go="b${h.n}"><span class="num">${h.n}</span><span class="t ar">${esc(h.title)}</span><span class="bn">${k?k+(k==1?' benefit':' benefits'):'Coming soon'}</span></button>`};
-  $('#main').innerHTML=`<div class="sec">Imaam an-Nawawi’s forty-two</div><div class="list">${DATA.filter(h=>!h.rajab).map(row).join('')}</div>
+  const row=h=>{const b=BEN[h.n]||{},k=(b.items||[]).length,rd=k&&benRead.has(h.n);return `<button class="card ${rd?'done':''}" data-go="b${h.n}"><span class="num">${rd?'✓':h.n}</span><span class="t ar">${esc(h.title)}</span><span class="bn">${k?k+(k==1?' benefit':' benefits'):'Coming soon'}</span></button>`};
+  const tot=DATA.filter(h=>((BEN[h.n]||{}).items||[]).length).length,rn=DATA.filter(h=>benRead.has(h.n)&&((BEN[h.n]||{}).items||[]).length).length;
+  $('#main').innerHTML=(askBR?askBox('Clear all your read marks for the benefits?'):'')+`<div class="fcmeta"><span>${rn} of ${tot} read${benRead.size?' · <button class="lnk" id="rsT">Reset</button>':''}</span></div><div class="sec">Imaam an-Nawawi’s forty-two</div><div class="list">${DATA.filter(h=>!h.rajab).map(row).join('')}</div>
   <div class="sec">The addition of al-Haafidh Ibn Rajab</div><div class="list">${DATA.filter(h=>h.rajab).map(row).join('')}</div>`;
   document.querySelectorAll('[data-go]').forEach(b=>b.onclick=()=>go(b.dataset.go));
+  bindAsk(()=>{askBR=true;benefitsList()},()=>{askBR=false;benefitsList()},()=>{benRead.clear();saveBR();askBR=false;benefitsList()});
 }
 function benefit(n){
   const h=DATA[n-1];if(!h)return go('benefits');
@@ -543,10 +547,12 @@ function benefit(n){
   const back=benFrom||'benefits';benFrom=null;
   $('#bk').onclick=()=>go(back);
   const b=BEN[n]||{},it=b.items||[];
-  $('#main').innerHTML=tipHTML()+`<div class="tr" style="border:0;margin:0;padding:0"><h2>The hadeeth in English</h2>${h.tr.map(p=>`<p>${esc(p)}</p>`).join('')}</div>
+  const rdBtn=()=>benRead.has(n)?'✓ Read':'Read?';
+  $('#main').innerHTML=tipHTML()+(it.length?`<div class="marks" style="grid-template-columns:1fr"><button class="done-btn" id="brd" aria-pressed="${benRead.has(n)}">${rdBtn()}</button></div>`:'')+`<div class="tr" style="border:0;margin:0;padding:0"><h2>The hadeeth in English</h2>${h.tr.map(p=>`<p>${esc(p)}</p>`).join('')}</div>
   <div class="bbox">${it.length&&b.intro?`<p class="bintro">${esc(b.intro)}</p>`:'<h2>Benefits</h2>'}
   ${it.length?`<ol class="blist">${it.map(x=>`<li>${esc(x).replace(/ﷺ/g,'<span class="saw">ﷺ</span>')}</li>`).join('')}</ol>${b.src?`<p class="bsrc">Deduced from: <i>${esc(b.src)}</i></p>`:''}`:`<p class="empty" style="padding:16px 0">The benefits for this hadeeth will be added soon, in shaa’ Allaah.</p>`}</div>`;
   bindTip();
+  const rb=$('#brd');if(rb)rb.onclick=()=>{benRead.has(n)?benRead.delete(n):benRead.add(n);saveBR();rb.setAttribute('aria-pressed',benRead.has(n));rb.textContent=rdBtn()};
 }
 
 let best=store.get('best',{});
@@ -940,7 +946,7 @@ function go(r){
   else if(r=='book'||/^book-\d+$/.test(r)){if(r=='book')bookFrom='home';book(+(r.split('-')[1]||1));return}
   else if(r=='ebook'||/^ebook-\d+$/.test(r)){if(r=='ebook')ebFrom='home';ebook(+(r.split('-')[1]||1));return}
   else if(r=='tests')testsHome();else if(r=='tests-h'){askT=null;tests()}else if(r=='tests-v')vtestMenu();else if(r=='tests-b')btestMenu();else if(/^bt-(mix|\d+)$/.test(r))bquiz(r.slice(3));else if(/^v-(all|nw|rj|\d+)$/.test(r))vquiz(r.slice(2));else if(/^t(-mix|\d+)$/.test(r)){const k=r.slice(1)=='-mix'?'mix':r.slice(1);if(qz&&qz.key!==k){qz=null}askT=null;quiz(k)}
-  else if(r=='list')list();else if(r=='guidelines')guidelines();else if(r=='benefits')benefitsList();else if(/^b\d+$/.test(r))benefit(+r.slice(1));else if(r=='about')about();else if(r=='listen')listenMenu();else if(r=='teachers')teachersPage();else if(/^listen-[a-z]+$/.test(r))listenPage(r.slice(7));else if(r=='settings')settings();else if(r=='complete')complete();else if(r=='complete-fluent')complete('fluent');else if(r=='cards')cardsMenu();else if(/^cards-(all|nw|rj|\d+)$/.test(r))deckPage(r.slice(6));else homePage();
+  else if(r=='list')list();else if(r=='guidelines')guidelines();else if(r=='benefits'){askBR=false;benefitsList()}else if(/^b\d+$/.test(r))benefit(+r.slice(1));else if(r=='about')about();else if(r=='listen')listenMenu();else if(r=='teachers')teachersPage();else if(/^listen-[a-z]+$/.test(r))listenPage(r.slice(7));else if(r=='settings')settings();else if(r=='complete')complete();else if(r=='complete-fluent')complete('fluent');else if(r=='cards')cardsMenu();else if(/^cards-(all|nw|rj|\d+)$/.test(r))deckPage(r.slice(6));else homePage();
   window.scrollTo(0,0);
   if(slideDir){const mm=$('#main');mm.classList.remove('sl','sr');void mm.offsetWidth;mm.classList.add(slideDir=='l'?'sl':'sr');slideDir=null}
 }
