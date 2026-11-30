@@ -902,17 +902,36 @@ let slideDir=null;
 const tipHTML=()=>store.get('swipeTip',0)?'':`<div class="tip" id="tip"><span class="tipi">⇆</span><span>Swipe left or right to move between hadeeth.</span><button id="tipok" class="know">Got it</button></div>`;
 function bindTip(){const b=$('#tipok');if(b)b.onclick=()=>{store.set('swipeTip',1);const t=$('#tip');if(t)t.remove()}}
 
-function goRep(r){if(location.hash.slice(1)===r)return;history.replaceState(null,'','#'+r);route()}
-let deep=false,appNav=false;
-function go(r){
-  const cur=location.hash.slice(1)||'home';
-  if(cur===r){route();return}
-  appNav=true;
-  if(r==='home'){if(deep){deep=false;history.back();return}history.replaceState(null,'','#home');route();appNav=false;return}
-  if(!deep){deep=true;location.hash=r;return}
-  history.replaceState(null,'','#'+r);route();appNav=false;
+function goRep(r){if(location.hash.slice(1)===r)return;stk[stk.length-1]=r;history.replaceState({i:stk.length-1},'','#'+r);route()}
+// Navigation keeps the phone's history in the same shape as the app's levels
+// (home → section → page), so the phone's back button always goes up one level.
+function parentOf(r){
+  if(!r||r==='home')return null;
+  if(/^h\d+(-vocab)?$/.test(r))return 'list';
+  if(/^b\d+$/.test(r))return benFrom||'benefits';
+  if(/^book-\d+$/.test(r))return bookFrom||'home';
+  if(/^ebook-\d+$/.test(r))return ebFrom||'home';
+  if(/^tests-[hvb]$/.test(r))return 'tests';
+  if(/^t(-mix|\d+)$/.test(r))return 'tests-h';
+  if(/^v-/.test(r))return 'tests-v';
+  if(/^bt-/.test(r))return 'tests-b';
+  if(/^cards-/.test(r))return 'cards';
+  if(/^listen-/.test(r))return 'listen';
+  return 'home';
 }
-function route(){
+function chainOf(r){const c=[r];let p=r,n=0;while((p=parentOf(p))&&n++<8){if(c.includes(p))break;c.unshift(p)}if(c[0]!=='home')c.unshift('home');return c}
+let stk=['home'],pendingPush=null;
+const curR=()=>location.hash.slice(1)||'home';
+function pushChain(list){list.forEach(p=>{stk.push(p);history.pushState({i:stk.length-1},'','#'+p)})}
+function go(r){
+  if(curR()===r){route();return}
+  const path=chainOf(r);let k=0;
+  while(k<stk.length&&k<path.length&&stk[k]===path[k])k++;
+  if(k===0){k=1}
+  const n=stk.length-k,rest=path.slice(k);
+  if(n>0){pendingPush=rest;history.go(-n);return}
+  pushChain(rest);route();
+}function route(){
   const r=location.hash.slice(1)||'home';askK=null;
   if(/^(h\d+|t-mix|t\d+|cards-|v-|bt-)/.test(r))markDay();
   const oc=r.match(/^h(\d+)-cards$/);if(oc)return goRep('cards-'+oc[1]);
@@ -925,14 +944,17 @@ function route(){
   window.scrollTo(0,0);
   if(slideDir){const mm=$('#main');mm.classList.remove('sl','sr');void mm.offsetWidth;mm.classList.add(slideDir=='l'?'sl':'sr');slideDir=null}
 }
-window.addEventListener('hashchange',()=>{
-  const r=location.hash.slice(1)||'home';
-  if(appNav){appNav=false;route();return}
-  // phone back button: go up one level, like the ‹ arrow
-  if(r==='home'&&deep){deep=false;const up=upTo;if(up&&up!=='home'){deep=true;appNav=true;location.hash=up;return}}
+window.addEventListener('popstate',e=>{
+  const i=(e.state&&typeof e.state.i==='number')?e.state.i:0;
+  stk.length=Math.min(stk.length,i+1);stk[i]=curR();if(i===0)stk[0]='home';
+  if(pendingPush){const p=pendingPush;pendingPush=null;pushChain(p)}
   route();
 });
-(()=>{const r=location.hash.slice(1);if(r&&r!=='home'){history.replaceState(null,'','#home');history.pushState(null,'','#'+r);deep=true}})();
+window.addEventListener('hashchange',()=>{ // a link or typed address: rebuild the levels
+  const r=curR();if(stk[stk.length-1]===r)return;
+  const c=chainOf(r);history.replaceState({i:0},'','#home');stk=['home'];pushChain(c.slice(1));route();
+});
+(()=>{const r=curR();history.replaceState({i:0},'','#home');stk=['home'];if(r!=='home')pushChain(chainOf(r).slice(1))})();
 if('serviceWorker' in navigator){window.addEventListener('load',()=>{try{navigator.serviceWorker.register('sw.js').catch(()=>{})}catch(e){}})}
 Promise.all([fetch('data.json').then(r=>r.json()),fetch('benefits.json').then(r=>r.json()).catch(()=>({})),fetch('quiz.json').then(r=>r.json()).catch(()=>({})),fetch('guidelines.json').then(r=>r.json()).catch(()=>({})),fetch('btest.json').then(r=>r.json()).catch(()=>({}))]).then(([d,b,qz,g,bt])=>{DATA=d;QUIZ=qz;BEN=b;GUIDE=g;BTEST=bt;route()}).catch(()=>{$('#main').innerHTML='<p class="empty">The hadeeth text could not be loaded. Please reload the page.</p>'});
 }
