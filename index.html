@@ -334,6 +334,8 @@ function instHTML(){
   if(isStandalone()||store.get('instDone',0)||store.get('instHide',0))return '';
   if(instEvt)return `<div class="instbar"><span>Install this app on your phone. It works offline.</span><button class="ib-go" id="ibGo">Install</button><button class="ib-x" id="ibX" aria-label="Close">✕</button></div>`;
   if(isIOS())return `<div class="instbar"><span>To install this app, tap <b>Share</b> at the bottom of Safari, then <b>Add to Home Screen</b>.</span><button class="ib-x" id="ibX" aria-label="Close">✕</button></div>`;
+  const ua=navigator.userAgent;
+  if(/android/i.test(ua)&&(/OPR\/|Opera|OPiOS|Firefox|SamsungBrowser|EdgA|UCBrowser|YaBrowser|DuckDuckGo/i.test(ua)||!/Chrome\//.test(ua)))return `<div class="instbar"><span>For the best experience, open this link in <b>Chrome</b> to install the app. Or open your browser’s menu and tap <b>Add to Home screen</b>.</span><button class="ib-x" id="ibX" aria-label="Close">✕</button></div>`;
   return '';
 }
 function bindInst(){
