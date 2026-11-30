@@ -970,5 +970,7 @@ if('serviceWorker' in navigator){window.addEventListener('load',()=>{try{navigat
 Promise.all([fetch('data.json').then(r=>r.json()),fetch('benefits.json').then(r=>r.json()).catch(()=>({})),fetch('quiz.json').then(r=>r.json()).catch(()=>({})),fetch('guidelines.json').then(r=>r.json()).catch(()=>({})),fetch('btest.json').then(r=>r.json()).catch(()=>({}))]).then(([d,b,qz,g,bt])=>{DATA=d;QUIZ=qz;BEN=b;GUIDE=g;BTEST=bt;route()}).catch(()=>{$('#main').innerHTML='<p class="empty">The hadeeth text could not be loaded. Please reload the page.</p>'});
 }
 </script>
+<!-- Cloudflare Web Analytics: anonymous visit counts, no cookies; only on the published app -->
+<script>if(location.hostname==='ibnmuneera-apps.github.io'){const s=document.createElement('script');s.defer=true;s.src='https://static.cloudflareinsights.com/beacon.min.js';s.setAttribute('data-cf-beacon','{"token": "15e71a1231fc4a348390a81ce50e1015"}');document.body.appendChild(s)}</script>
 </body>
 </html>
