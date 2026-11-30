@@ -98,6 +98,9 @@ main{max-width:860px;margin:0 auto;padding:16px max(16px,env(safe-area-inset-lef
 .tiles .tile .tt b{font-size:17px}
 .tiles .tile .tt span{display:block;line-height:1.45;min-height:2.9em}
 @media(min-width:700px){.tiles{grid-template-columns:repeat(3,minmax(0,1fr));max-width:760px}.tile.wide{grid-column:auto;aspect-ratio:auto;flex-direction:column}.tile.wide .tt{text-align:center}}
+.instbar{display:flex;align-items:center;gap:10px;background:var(--tile);border:1px solid var(--line);border-radius:14px;padding:10px 10px 10px 14px;margin:2px 0 10px;font-size:14px;line-height:1.45}
+.instbar span{flex:1}.instbar .ib-go{background:var(--band);color:#fff;border-color:var(--band);font-weight:700;flex:none}
+.instbar .ib-x{flex:none;min-width:40px;padding:0;font-size:18px;line-height:1}
 .hero{text-align:center;font-size:30px;color:var(--matn);line-height:2;margin:4px 0 14px}
 .btool{display:flex;gap:6px;align-items:center;flex-wrap:wrap;position:sticky;top:var(--hh,64px);background:var(--bg);padding:8px 0;z-index:4}
 .btool button{min-width:44px;padding:0 12px;font-size:18px}
@@ -324,10 +327,26 @@ const ICON={
  play:'<circle cx="24" cy="24" r="18" fill="none" stroke="currentColor" stroke-width="3"/><path d="M20 16l12 8-12 8z" fill="currentColor"/>'};
 const tile=(go,ic,t,d,cls='')=>`<button class="tile ${cls}" data-go="${go}"><span class="ti">${ic}</span><span class="tt"><b>${t}</b><span>${d}</span></span></button>`;
 const svg=k=>`<svg viewBox="0 0 48 48" width="40" height="40" aria-hidden="true">${ICON[k]}</svg>`;
+let instEvt=null;
+const isStandalone=()=>{try{return matchMedia('(display-mode: standalone)').matches||navigator.standalone===true}catch(e){return false}};
+const isIOS=()=>/iphone|ipad|ipod/i.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);
+function instHTML(){
+  if(isStandalone()||store.get('instDone',0)||store.get('instHide',0))return '';
+  if(instEvt)return `<div class="instbar"><span>Install this app on your phone. It works offline.</span><button class="ib-go" id="ibGo">Install</button><button class="ib-x" id="ibX" aria-label="Close">✕</button></div>`;
+  if(isIOS())return `<div class="instbar"><span>To install this app, tap <b>Share</b> at the bottom of Safari, then <b>Add to Home Screen</b>.</span><button class="ib-x" id="ibX" aria-label="Close">✕</button></div>`;
+  return '';
+}
+function bindInst(){
+  const x=$('#ibX');if(x)x.onclick=()=>{store.set('instHide',1);$('#inst').innerHTML=''};
+  const g=$('#ibGo');if(g)g.onclick=async()=>{if(!instEvt)return;instEvt.prompt();try{const r=await instEvt.userChoice;if(r&&r.outcome==='accepted')store.set('instDone',1)}catch(e){}instEvt=null;const b=$('#inst');if(b)b.innerHTML=''};
+}
+window.addEventListener('beforeinstallprompt',e=>{e.preventDefault();instEvt=e;const b=$('#inst');if(b){b.innerHTML=instHTML();bindInst()}});
+window.addEventListener('appinstalled',()=>{store.set('instDone',1);instEvt=null;const b=$('#inst');if(b)b.innerHTML=''});
 function homePage(){
   stop();header(null);
   const last=store.get('last',0),lh=DATA[last-1];
   $('#main').innerHTML=`
+  <div id="inst">${instHTML()}</div>
   <div class="hero ar">بِسْمِ اللَّهِ الرَّحْمَنِ الرَّحِيمِ</div>
   ${streak()?`<p class="streak"><b>${streak()}-day streak</b> · keep it going!</p>`:''}
   <div class="tiles">
@@ -346,6 +365,7 @@ function homePage(){
   <p class="brand">Ibn Muneera Apps</p>
   <p class="aboutlnk"><button class="lnk" data-go="about">About this app</button></p>`;
   document.querySelectorAll('[data-go]').forEach(b=>b.onclick=()=>go(b.dataset.go));
+  bindInst();
 
 }
 function hcard(h){return `<button class="card ${done.has(h.n)?'done':''}" data-go="h${h.n}"><span class="num">${done.has(h.n)?heartSvg(17):h.n}${!done.has(h.n)&&fluent.has(h.n)?`<span class="flb" title="Read fluently"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round">${IB.book2}</svg></span>`:''}</span><span class="t ar">${esc(h.title)}</span><span class="f ar">${esc(firstMatn(h))}</span></button>`}
