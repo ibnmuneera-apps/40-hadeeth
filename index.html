@@ -119,6 +119,7 @@ main{max-width:860px;margin:0 auto;padding:16px max(16px,env(safe-area-inset-lef
 .card[hidden],.list[hidden],.sec[hidden]{display:none}
 .aboutlnk{text-align:center;margin:0 0 8px;font-size:14px}
 .aboutlnk .lnk{color:var(--soft)}
+.shapp{text-align:center;margin:22px 0 6px}.shbtn{display:inline-flex;align-items:center;gap:9px;padding:12px 22px;border-radius:30px;border:0;background:var(--band);color:#fff;font:inherit;font-weight:700;font-size:16px;cursor:pointer}.shbtn svg{width:19px;height:19px}
 .pg{margin:4px 0 18px}.pg:last-child{margin-bottom:4px}.pgh{display:flex;justify-content:space-between;align-items:baseline;font-size:16px;margin-bottom:7px}.pgh span{font-weight:700;color:var(--ink)}.pgb{height:12px;border-radius:8px;background:var(--line);overflow:hidden}.pgb i{display:block;height:100%;border-radius:8px;background:var(--ok)}.pgt .pgh{font-size:18px}.pgt .pgb{height:16px}
 .alist{list-style:none;margin:0;padding:0;font-size:16px;line-height:2.1}
 .alist a{color:var(--matn)}
@@ -371,10 +372,14 @@ function homePage(){
    ${tile('settings',svg('gear'),'App Settings','Color, text size, night mode, backup','t10')}
   </div>
   <p class="note">Text: al-Arbaʿoon an-Nawawiyyah with the addition of Ibn Rajab, from the copy of Shaykh ʿAbdul-Muhsin al-Qaasim (may Allaah preserve him) in Mutoon Taalib al-ʿIlm.</p>
+  <div class="shapp">${ib('shApp','Share This App','share','class="shbtn"')}</div>
   <p class="brand">Ibn Muneera Apps</p>
   <p class="aboutlnk"><a class="lnk" href="https://ibnmuneera.com" target="_blank" rel="noopener">ibnmuneera.com</a> · <button class="lnk" data-go="about">About this app</button></p>`;
   document.querySelectorAll('[data-go]').forEach(b=>b.onclick=()=>go(b.dataset.go));
   bindInst();
+  $('#shApp').onclick=async()=>{const url='https://ibnmuneera.com/forty-hadeeth/',text='Memorize al-Arbaʿoon an-Nawawiyyah with this free app by Ibn Muneera Apps: '+url;
+    try{if(navigator.share){await navigator.share({text});return}}catch(e){if(e&&e.name==='AbortError')return}
+    try{await navigator.clipboard.writeText(text);$('#shApp span').textContent='Link copied ✓';setTimeout(()=>{const b=$('#shApp span');if(b)b.textContent='Share This App'},1800)}catch(e){}};
 
 }
 function hcard(h){return `<button class="card ${done.has(h.n)?'done':''}" data-go="h${h.n}"><span class="num">${done.has(h.n)?heartSvg(17):h.n}${!done.has(h.n)&&fluent.has(h.n)?`<span class="flb" title="Read fluently"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round">${IB.book2}</svg></span>`:''}</span><span class="t ar">${esc(h.title)}</span><span class="f ar">${esc(firstMatn(h))}</span></button>`}
