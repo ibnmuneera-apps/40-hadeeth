@@ -79,7 +79,8 @@ main{max-width:860px;margin:0 auto;padding:16px max(16px,env(safe-area-inset-lef
 .tile{display:flex;flex-direction:column;align-items:center;justify-content:flex-start;gap:12px;text-align:center;padding:22px 10px 16px;border-radius:20px;min-height:178px;background:var(--tile);border:1px solid var(--line)}
 .tile.wide{grid-column:1/-1;aspect-ratio:auto;flex-direction:row;min-height:96px;gap:16px}
 .tile.wide .tt{text-align:start}
-@media(min-width:700px){.tiles{grid-auto-rows:auto}.tiles .tile.t10 .tt span{min-height:0}.tiles .tile.t10{justify-content:flex-start;align-items:center;grid-column:1/-1;flex-direction:row;min-height:0;padding:16px 18px;gap:16px}.tile.t10 .tt{text-align:start}}
+.tiles .tile.t10 .tt span{min-height:0}.tiles .tile.t10{justify-content:flex-start;align-items:center;grid-column:1/-1;flex-direction:row;min-height:0;padding:16px 18px;gap:16px}.tile.t10 .tt{text-align:start}
+@media(min-width:700px){.tiles{grid-auto-rows:auto}.tiles .tile.tw .tt span{min-height:0}.tiles .tile.tw{justify-content:flex-start;align-items:center;grid-column:1/-1;flex-direction:row;min-height:0;padding:16px 18px;gap:16px}.tile.tw .tt{text-align:start}}
 .tcard{display:block}.tcard .tbtns{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
 .tbtns a{word-break:break-all;display:inline-flex;align-items:center;min-height:44px;padding:0 16px;border-radius:10px;border:1px solid var(--line);background:var(--bg);color:inherit;text-decoration:none;font-weight:600}
 .lwrap{grid-template-columns:1fr!important;grid-auto-rows:auto!important;margin-top:12px}
@@ -118,6 +119,7 @@ main{max-width:860px;margin:0 auto;padding:16px max(16px,env(safe-area-inset-lef
 .card[hidden],.list[hidden],.sec[hidden]{display:none}
 .aboutlnk{text-align:center;margin:0 0 8px;font-size:14px}
 .aboutlnk .lnk{color:var(--soft)}
+.pg{margin:4px 0 18px}.pg:last-child{margin-bottom:4px}.pgh{display:flex;justify-content:space-between;align-items:baseline;font-size:16px;margin-bottom:7px}.pgh span{font-weight:700;color:var(--hdr)}.pgb{height:12px;border-radius:8px;background:var(--line);overflow:hidden}.pgb i{display:block;height:100%;border-radius:8px;background:var(--ok)}.pgt .pgh{font-size:18px}.pgt .pgb{height:16px}
 .alist{list-style:none;margin:0;padding:0;font-size:16px;line-height:2.1}
 .alist a{color:var(--matn)}
 .gsec{margin-bottom:18px}
@@ -325,6 +327,7 @@ const ICON={
  page:'<path d="M12 5h17l9 9v29H12z M29 5v9h9" fill="none" stroke="currentColor" stroke-width="3" stroke-linejoin="round"/><path d="M18 24h14M18 30h14M18 36h9" stroke="currentColor" stroke-width="3" stroke-linecap="round"/>',
  gem:'<path d="M14 8h20l8 10-18 24L6 18z" fill="none" stroke="currentColor" stroke-width="3" stroke-linejoin="round"/><path d="M6 18h36M18 8l6 10 6-10M24 18v24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linejoin="round"/>',
  guide:'<path d="M10 6h22l6 6v30H10z" fill="none" stroke="currentColor" stroke-width="3" stroke-linejoin="round"/><path d="M16 18l3 3 5-6M16 30l3 3 5-6M28 19h6M28 31h6" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>',
+ chart:'<path d="M8 40h32" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round"/><rect x="11" y="26" width="6" height="10" rx="1.5" fill="currentColor"/><rect x="21" y="18" width="6" height="18" rx="1.5" fill="currentColor"/><rect x="31" y="10" width="6" height="26" rx="1.5" fill="currentColor"/>',
  test:'<rect x="9" y="6" width="30" height="36" rx="4" fill="none" stroke="currentColor" stroke-width="3"/><circle cx="17" cy="17" r="3" fill="currentColor"/><circle cx="17" cy="27" r="3" fill="none" stroke="currentColor" stroke-width="2.5"/><path d="M24 17h9M24 27h9M15 36l2 2 4-4" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>',
  epage:'<path d="M12 5h17l9 9v29H12z M29 5v9h9" fill="none" stroke="currentColor" stroke-width="3" stroke-linejoin="round"/><text x="25" y="36" text-anchor="middle" font-family="Inter,system-ui,sans-serif" font-size="13" font-weight="700" fill="currentColor">EN</text>',
  play:'<circle cx="24" cy="24" r="18" fill="none" stroke="currentColor" stroke-width="3"/><path d="M20 16l12 8-12 8z" fill="currentColor"/>'};
@@ -359,16 +362,17 @@ function homePage(){
    ${tile('benefits',svg('gem'),'Benefits','Fawaa\u2019id of each hadeeth')}
    ${tile('cards',svg('cards'),'Flashcards','By hadeeth or the whole book')}
    ${tile('tests',svg('test'),'Test Yourself','Vocabulary, hadeeth and benefits')}
+   ${tile('progress',svg('chart'),'My Progress','How much you have memorized and tested')}
    ${tile('listen',svg('play'),'Listen','Recitations of the hadeeth on YouTube')}
    ${tile('guidelines',svg('guide'),'Etiquettes','Of the student of knowledge')}
    ${tile('book',svg('page'),'The Book (Arabic)','The printed pages of the original')}
    ${tile('ebook',svg('epage'),'The Book (English)','The pages translated into English')}
-   ${tile('teachers',svg('teacher'),'Find a Teacher','Memorize and earn an ijaazah')}
+   ${tile('teachers',svg('teacher'),'Find a Teacher','Memorize and earn an ijaazah','tw')}
    ${tile('settings',svg('gear'),'App Settings','Color, text size, night mode, backup','t10')}
   </div>
   <p class="note">Text: al-Arbaʿoon an-Nawawiyyah with the addition of Ibn Rajab, from the copy of Shaykh ʿAbdul-Muhsin al-Qaasim (may Allaah preserve him) in Mutoon Taalib al-ʿIlm.</p>
   <p class="brand">Ibn Muneera Apps</p>
-  <p class="aboutlnk"><button class="lnk" data-go="about">About this app</button></p>`;
+  <p class="aboutlnk"><a class="lnk" href="https://ibnmuneera.com" target="_blank" rel="noopener">ibnmuneera.com</a> · <button class="lnk" data-go="about">About this app</button></p>`;
   document.querySelectorAll('[data-go]').forEach(b=>b.onclick=()=>go(b.dataset.go));
   bindInst();
 
@@ -512,8 +516,10 @@ function about(){
   $('#main').innerHTML=`<div class="bbox" style="margin-top:4px"><p class="bintro">al-Arbaʿoon an-Nawawiyyah</p>
   <p class="gclose">The Forty Hadeeth of Imaam an-Nawawi, with the addition of Imaam Ibn Rajab. A tool to help students of knowledge memorize and understand these hadeeth: the Arabic text with full ḥarakaat, an English translation, vocabulary, flashcards, tests, benefits and the etiquettes of seeking knowledge.</p>
   <p class="gclose" style="margin-top:10px">The Arabic text is from the copy of Shaykh ʿAbdul-Muḥsin al-Qaasim (may Allaah preserve him) in Mutoon Ṭaalib al-ʿIlm.</p></div>
+  <div class="bbox"><p class="bintro">Website</p>
+  <ul class="alist">${L('https://ibnmuneera.com','ibnmuneera.com')}</ul></div>
   <div class="bbox"><p class="bintro">Privacy</p>
-  <p class="gclose">This app does not collect any personal information. There are no accounts, no ads and no tracking. Your progress (memorized hadeeth, known words and test scores) is saved only on your own device.</p></div>
+  <p class="gclose">This app does not collect any personal information. There are no accounts and no ads. Visits are counted anonymously, without cookies. Your progress (memorized hadeeth, known words and test scores) is saved only on your own device.</p></div>
   <div class="bbox"><p class="bintro">Contact</p>
   <ul class="alist">${L('mailto:Ibnmuneera@gmail.com','Email: Ibnmuneera@gmail.com')}${L('https://t.me/ibnmuneera','Telegram message: @ibnmuneera')}</ul></div>
   <div class="bbox"><p class="bintro">Social media</p>
@@ -754,6 +760,22 @@ const TEACHERS=[
  {name:'Ibn Muneera',about:'Author of this app. Has studied and taught for about 15 years. Has taught in Islaamic schools, Muslim student associations, masaajid and privately.',
   only:'For students in the USA only.',
   links:[['Telegram: @ibnmuneera','https://t.me/ibnmuneera'],['Email: Ibnmuneera@gmail.com','mailto:Ibnmuneera@gmail.com']]}];
+function progressPage(){
+  stop();header(null,{ar:'تَقَدُّمِي',en:'My Progress',back:'home'});
+  const pc=(a,b)=>b?Math.round(a*100/b):0;
+  const vH=DATA.filter(h=>h.vocab&&h.vocab.length),vF=vH.filter(h=>best['v-'+h.n]==h.vocab.length).length;
+  const qH=DATA.filter(h=>(QUIZ[h.n]||[]).length),qF=qH.filter(h=>best[h.n]==QUIZ[h.n].length).length;
+  const bN=Object.keys(BTEST).filter(n=>BTEST[n].length),bF=bN.filter(n=>best['b-'+n]==BTEST[n].length).length;
+  const rows=[['Memorized',done.size,DATA.length,'hadeeth marked memorized'],
+   ['Vocabulary Test',vF,vH.length,'hadeeth with every word correct'],
+   ['Hadeeth Test',qF,qH.length,'hadeeth with every answer correct'],
+   ['Benefits Test',bF,bN.length,'hadeeth with every answer correct']];
+  const tot=Math.round(rows.reduce((t,r)=>t+pc(r[1],r[2]),0)/rows.length);
+  const bar=(t,p,sub,big)=>`<div class="pg${big?' pgt':''}"><div class="pgh"><b>${t}</b><span>${p}%</span></div><div class="pgb"><i style="width:${p}%"></i></div>${sub?`<p class="note" style="margin:6px 0 0">${sub}</p>`:''}</div>`;
+  $('#main').innerHTML=`<div class="bbox" style="margin-top:4px">${bar('Total completion',tot,'The average of the four below.',1)}</div>
+  <div class="bbox">${rows.map(r=>bar(r[0],pc(r[1],r[2]),r[1]+' of '+r[2]+' '+r[3])).join('')}</div>
+  <p class="note" style="text-align:center">A test counts when every answer in it is correct. Keep going, and may Allaah make it easy for you.</p>`;
+}
 function teachersPage(){
   stop();header(null,{ar:'اِبْحَثْ عَنْ مُعَلِّمٍ',en:'Find a Teacher',back:'home'});
   $('#main').innerHTML=`<div class="bbox" style="margin-top:4px"><p class="gclose" style="margin:0">These teachers offer paid lessons to help you memorize al-Arbaʿoon an-Nawawiyyah, with an ijaazah at the end. Contact a teacher directly to ask about times and fees.</p></div>
@@ -951,7 +973,7 @@ function go(r){
   else if(r=='book'||/^book-\d+$/.test(r)){if(r=='book')bookFrom='home';book(+(r.split('-')[1]||1));return}
   else if(r=='ebook'||/^ebook-\d+$/.test(r)){if(r=='ebook')ebFrom='home';ebook(+(r.split('-')[1]||1));return}
   else if(r=='tests')testsHome();else if(r=='tests-h'){askT=null;tests()}else if(r=='tests-v')vtestMenu();else if(r=='tests-b')btestMenu();else if(/^bt-(mix|\d+)$/.test(r))bquiz(r.slice(3));else if(/^v-(all|nw|rj|\d+)$/.test(r))vquiz(r.slice(2));else if(/^t(-mix|\d+)$/.test(r)){const k=r.slice(1)=='-mix'?'mix':r.slice(1);if(qz&&qz.key!==k){qz=null}askT=null;quiz(k)}
-  else if(r=='list')list();else if(r=='guidelines')guidelines();else if(r=='benefits'){askBR=false;benefitsList()}else if(/^b\d+$/.test(r))benefit(+r.slice(1));else if(r=='about')about();else if(r=='listen')listenMenu();else if(r=='teachers')teachersPage();else if(/^listen-[a-z]+$/.test(r))listenPage(r.slice(7));else if(r=='settings')settings();else if(r=='complete')complete();else if(r=='complete-fluent')complete('fluent');else if(r=='cards')cardsMenu();else if(/^cards-(all|nw|rj|\d+)$/.test(r))deckPage(r.slice(6));else homePage();
+  else if(r=='list')list();else if(r=='guidelines')guidelines();else if(r=='benefits'){askBR=false;benefitsList()}else if(/^b\d+$/.test(r))benefit(+r.slice(1));else if(r=='about')about();else if(r=='listen')listenMenu();else if(r=='teachers')teachersPage();else if(r=='progress')progressPage();else if(/^listen-[a-z]+$/.test(r))listenPage(r.slice(7));else if(r=='settings')settings();else if(r=='complete')complete();else if(r=='complete-fluent')complete('fluent');else if(r=='cards')cardsMenu();else if(/^cards-(all|nw|rj|\d+)$/.test(r))deckPage(r.slice(6));else homePage();
   window.scrollTo(0,0);
   if(slideDir){const mm=$('#main');mm.classList.remove('sl','sr');void mm.offsetWidth;mm.classList.add(slideDir=='l'?'sl':'sr');slideDir=null}
 }
