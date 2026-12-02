@@ -418,21 +418,21 @@ function list(){
     const qn=$('#qn');qn.hidden=!raw;qn.textContent=raw?(shown?shown+(shown==1?' hadeeth found':' hadeeth found'):'No hadeeth found. Try another word.'):''};
   q.oninput=run;if(listQ)run();
 }
-const PG=[0,3,4,6,7,8,9,10,11,12,13,14,15,16,17,18,19,20,21,22,23,24,25,26,27,29,30,31,32,33,35,36,37,38,39,40,41,42,43,44,45,46,47,48,49,50,51,52,53,54,55];
+const PG=[0,3,4,6,7,8,9,10,11,12,13,14,15,16,17,18,19,20,21,22,24,25,26,27,28,30,31,32,33,34,36,37,38,39,40,41,42,43,44,45,46,47,48,49,50,51,52,54,55,56,57];
 let benFrom=null,bookFrom='matn',zoom=store.get('zoom',1);
 function book(start){
   stop();header(null,{ar:'المَتْنُ بِالعَرَبِيَّةِ',en:'The Matn (Arabic)',back:bookFrom});
-  const pages=Array.from({length:55},(_,i)=>i+1);
+  const pages=Array.from({length:57},(_,i)=>i+1);
   $('#main').innerHTML=`<div class="btool">
     <button id="zDn" aria-label="Zoom out">−</button><button id="zUp" aria-label="Zoom in">+</button>
-    <label class="jump">Page <input id="pgIn" type="number" inputmode="numeric" min="1" max="55" value="${start||1}"> of 55</label>
+    <label class="jump">Page <input id="pgIn" type="number" inputmode="numeric" min="1" max="57" value="${start||1}"> of 57</label>
     <button id="pgGo">Go</button></div>
   <div class="bscroll" id="bs"><div class="bpages" id="bp" style="width:${zoom*100}%">
   ${pages.map(n=>`<figure class="bpg" id="pg${n}"><img src="book/${String(n).padStart(2,'0')}.jpg" alt="Page ${n} of the Arabic book" loading="${Math.abs(n-(start||1))<2?'eager':'lazy'}" width="981" height="1418"><figcaption>${n}</figcaption></figure>`).join('')}
   </div></div>`;
   const setZ=z=>{zoom=Math.max(1,Math.min(3,z));store.set('zoom',zoom);$('#bp').style.width=zoom*100+'%'};
   $('#zUp').onclick=()=>setZ(zoom+.5);$('#zDn').onclick=()=>setZ(zoom-.5);
-  const jump=v=>{if(!$('#pgIn'))return;const n=Math.max(1,Math.min(55,+(typeof v=='number'?v:$('#pgIn').value)||1));$('#pgIn').value=n;const el=$('#pg'+n);window.scrollTo(0,el.getBoundingClientRect().top+window.scrollY-$('header').offsetHeight-60)};
+  const jump=v=>{if(!$('#pgIn'))return;const n=Math.max(1,Math.min(57,+(typeof v=='number'?v:$('#pgIn').value)||1));$('#pgIn').value=n;const el=$('#pg'+n);window.scrollTo(0,el.getBoundingClientRect().top+window.scrollY-$('header').offsetHeight-60)};
   $('#pgGo').onclick=()=>jump();$('#pgIn').onkeydown=e=>{if(e.key=='Enter')jump()};
   document.documentElement.style.setProperty('--hh',$('header').offsetHeight+'px');
   if(window.bookIO)bookIO.disconnect();const io=window.bookIO=new IntersectionObserver(es=>{const inp=$('#pgIn');if(!inp){bookIO.disconnect();return}es.forEach(e=>{if(e.isIntersecting&&document.activeElement!==inp)inp.value=e.target.id.slice(2)})},{rootMargin:'-45% 0px -45% 0px'});
