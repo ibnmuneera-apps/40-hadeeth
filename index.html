@@ -588,7 +588,7 @@ function benefit(n){
   $('#bk').onclick=()=>go(back);
   const b=BEN[n]||{},it=b.items||[];
   const rdBtn=()=>benRead.has(n)?'✓ Read':'Read?';
-  $('#main').innerHTML=tipHTML()+(it.length?`<div class="marks" style="grid-template-columns:1fr;margin:4px 0 0"><button class="done-btn" id="brd" aria-pressed="${benRead.has(n)}">${rdBtn()}</button></div><hr class="bsep">`:'')+`<div class="tr" style="border:0;margin:0;padding:0"><h2>The hadeeth in English</h2>${h.tr.map(p=>`<p>${esc(p)}</p>`).join('')}</div>
+  $('#main').innerHTML=tipHTML()+(it.length?`<div class="marks" style="grid-template-columns:1fr;margin:4px 0 0"><button class="done-btn" id="brd" aria-pressed="${benRead.has(n)}">${rdBtn()}</button></div><hr class="bsep">`:'')+`<div class="tr" style="border:0;margin:0;padding:0"><h2>The hadeeth in English</h2><div id="trb">${h.trh||h.tr.map(p=>`<p>${esc(p)}</p>`).join('')}</div></div>
   <div class="bbox">${it.length&&b.intro?`<p class="bintro">${esc(b.intro)}</p>`:'<h2>Benefits</h2>'}
   ${it.length?`<ol class="blist">${it.map(x=>`<li>${esc(x).replace(/ﷺ/g,'<span class="saw">ﷺ</span>')}</li>`).join('')}</ol>${b.src?`<p class="bsrc">Deduced from: <i>${esc(b.src)}</i></p>`:''}`:`<p class="empty" style="padding:16px 0">The benefits for this hadeeth will be added soon, in shaa’ Allaah.</p>`}</div>`;
   bindTip();
