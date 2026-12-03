@@ -518,7 +518,8 @@ function settings(){
   <details><summary>How do I move my progress to a new phone?</summary><p>Tap Save backup, send the file to yourself (email, WhatsApp or Drive), then open the app on the new phone and tap Restore backup.</p></details>
   <details><summary>Does the app work without internet?</summary><p>Yes. Once it has been opened with internet, everything works offline except Listen and links to other websites.</p></details>
   <details><summary>How do I get updates?</summary><p>Updates come by themselves. Close the app and open it again, and the newest version loads.</p></details>
-  <p class="note" style="margin:10px 0 0">App link: <b>ibnmuneera.com/40-hadeeth</b></p></div>`;
+  <p class="note" style="margin:10px 0 0"><b>Coming soon:</b> we are working on bringing this app to the Google Play Store, in shaa Allaah.</p>
+  <p class="note" style="margin:6px 0 0">App link: <b>ibnmuneera.com/40-hadeeth</b></p></div>`;
   document.querySelectorAll('[data-cl]').forEach(b=>b.onclick=()=>{color=b.dataset.cl;store.set('color',color);applyTheme();document.querySelectorAll('[data-cl]').forEach(x=>x.setAttribute('aria-pressed',x.dataset.cl==color))});
   document.querySelectorAll('[data-th]').forEach(b=>b.onclick=()=>{theme=b.dataset.th;store.set('theme',theme);applyTheme();document.querySelectorAll('[data-th]').forEach(x=>x.setAttribute('aria-pressed',x.dataset.th==theme))});
   const setFs=v=>{fs=Math.max(20,Math.min(44,v));store.set('fs',fs);$('#fsx').style.setProperty('--fs',fs+'px');$('#fsv').textContent=fs};
