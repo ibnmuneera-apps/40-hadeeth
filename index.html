@@ -1043,7 +1043,15 @@ window.addEventListener('hashchange',()=>{ // a link or typed address: rebuild t
   const r=curR();if(stk[stk.length-1]===r)return;
   const c=chainOf(r);history.replaceState({i:0},'','#home');stk=['home'];pushChain(c.slice(1));route();
 });
-(()=>{const r=curR();history.replaceState({i:0},'','#home');stk=['home'];if(r!=='home')pushChain(chainOf(r).slice(1))})();
+// When the app opens (or Android reloads it) on an inner page, Chrome ignores back steps added before the
+// first tap. So keep that page as the only step until the first tap, then rebuild the levels behind it.
+(()=>{const r=curR();if(r==='home'){history.replaceState({i:0},'','#home');stk=['home'];return}
+  history.replaceState({i:0},'','#'+r);stk=[r];
+  const fix=()=>{['pointerup','touchend','click','keydown'].forEach(t=>window.removeEventListener(t,fix,true));
+    const cur=curR();if(stk.length!==1||stk[0]!==cur||cur==='home')return;
+    history.replaceState({i:0},'','#home');stk=['home'];pushChain(chainOf(cur).slice(1))};
+  ['pointerup','touchend','click','keydown'].forEach(t=>window.addEventListener(t,fix,true));
+})();
 if('serviceWorker' in navigator){window.addEventListener('load',()=>{try{navigator.serviceWorker.register('sw.js').catch(()=>{})}catch(e){}})}
 Promise.all([fetch('data.json').then(r=>r.json()),fetch('benefits.json').then(r=>r.json()).catch(()=>({})),fetch('quiz.json').then(r=>r.json()).catch(()=>({})),fetch('guidelines.json').then(r=>r.json()).catch(()=>({})),fetch('btest.json').then(r=>r.json()).catch(()=>({}))]).then(([d,b,qz,g,bt])=>{DATA=d;QUIZ=qz;BEN=b;GUIDE=g;BTEST=bt;route()}).catch(()=>{$('#main').innerHTML='<p class="empty">The hadeeth text could not be loaded. Please reload the page.</p>'});
 }
