@@ -139,6 +139,9 @@ main{max-width:860px;margin:0 auto;padding:16px max(16px,env(safe-area-inset-lef
 .gclose{margin:0;font-family:"Source Serif 4",Georgia,Amiri,serif;font-size:17px;line-height:1.65}
 .bsrc{margin:14px 0 0;padding-top:10px;border-top:1px solid var(--line);font-size:14px;color:var(--soft)}
 .bintro{margin:0 0 12px;font-family:"Source Serif 4",Georgia,Amiri,serif;font-style:italic;font-weight:700;font-size:17px;line-height:1.65;color:var(--ink);text-wrap:pretty}
+.bkr{display:flex;align-items:center;gap:10px;margin:0 0 14px;padding:10px 12px;border-radius:14px;background:var(--panel);border:1px solid var(--line);font-size:14px}.bkr span{flex:1;line-height:1.4}.bkr button{padding:8px 12px;border-radius:10px;font:600 13.5px Inter,sans-serif;border:2px solid var(--band);background:transparent;color:var(--band);cursor:pointer}.bkr button.p{background:var(--band);color:#fff}
+.warn{margin:0 0 10px;padding:10px 12px;border-radius:12px;background:color-mix(in srgb,#d33 9%,var(--bg));border:1px solid color-mix(in srgb,#d33 35%,var(--bg));font-size:14px;line-height:1.45}
+.qa details{border-top:1px solid var(--line);padding:10px 0}.qa details:first-of-type{border-top:0}.qa summary{font-weight:600;font-size:15px;cursor:pointer}.qa details p{margin:8px 0 0;font-size:14.5px;line-height:1.5}
 .bbox{margin-top:18px;padding:16px 18px;border-radius:16px;background:var(--panel);border:1px solid var(--line)}
 .bbox h2,.glist b{font:600 16px Inter,sans-serif;margin:0 0 8px;color:var(--ink)}
 .blist,.glist{margin:0;padding-inline-start:1.4em;font-family:"Source Serif 4",Georgia,Amiri,serif;font-size:17px;line-height:1.65}
@@ -365,6 +368,16 @@ function bindInst(){
 }
 window.addEventListener('beforeinstallprompt',e=>{e.preventDefault();instEvt=e;const b=$('#inst');if(b){b.innerHTML=instHTML();bindInst()}});
 window.addEventListener('appinstalled',()=>{store.set('instDone',1);instEvt=null;const b=$('#inst');if(b)b.innerHTML=''});
+async function saveBackup(){
+  const data={};for(let i=0;i<localStorage.length;i++){const k=localStorage.key(i);if(k&&k.startsWith('arb.'))data[k.slice(4)]=localStorage.getItem(k)}
+  const d=new Date(),day=d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
+  const name='forty-hadeeth-backup-'+day+'.json',txt=JSON.stringify({app:'al-arbaoon-an-nawawiyyah',v:1,date:day,data});
+  const file=new File([txt],name,{type:'application/json'});
+  try{if(navigator.canShare&&navigator.canShare({files:[file]})){await navigator.share({files:[file],title:'Forty Hadeeth backup'});store.set('bkLast',Date.now());return 'Backup ready. Keep the file somewhere safe.'}}catch(e){if(e&&e.name=='AbortError')return null}
+  const a=document.createElement('a');a.href=URL.createObjectURL(file);a.download=name;document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},1000);
+  store.set('bkLast',Date.now());return 'Backup saved to your downloads as '+name+'.';
+}
+const bkDue=()=>DAYS.length>0&&Date.now()-Math.max(store.get('bkLast',0),store.get('bkSnooze',0))>=7*864e5;
 function homePage(){
   stop();header(null);
   const last=store.get('last',0),lh=DATA[last-1];
@@ -372,6 +385,7 @@ function homePage(){
   <div id="inst">${instHTML()}</div>
   <div class="hero ar">بِسْمِ اللَّهِ الرَّحْمَنِ الرَّحِيمِ</div>
   ${streak()?`<p class="streak"><b>${streak()}-day streak</b> · keep it going!</p>`:''}
+  ${bkDue()?`<div class="bkr" id="bkr"><span><b>Weekly backup:</b> save your progress so it is never lost.</span><button class="p" id="bkrS">Save Backup</button><button id="bkrL">Later</button></div>`:''}
   <div class="tiles home4">
    ${tile('list',svg('book'),'The Hadeeth','All 50, in Arabic and English')}
    ${tile('benefits',svg('gem'),'Benefits','Fawaa\u2019id of each hadeeth')}
@@ -388,6 +402,7 @@ function homePage(){
   <p class="aboutlnk"><a class="lnk" href="https://ibnmuneera.com" target="_blank" rel="noopener">ibnmuneera.com</a> · <button class="lnk" data-go="about">About this app</button></p>`;
   document.querySelectorAll('[data-go]').forEach(b=>b.onclick=()=>go(b.dataset.go));
   bindInst();
+  if($('#bkr')){$('#bkrS').onclick=async()=>{const m=await saveBackup();if(m)$('#bkr').remove()};$('#bkrL').onclick=()=>{store.set('bkSnooze',Date.now());$('#bkr').remove()}}
   $('#shApp').onclick=async()=>{const url='https://ibnmuneera.com/40-hadeeth/',text='Memorize al-Arbaʿoon an-Nawawiyyah with this free app by Ibn Muneera Apps: '+url;
     try{if(navigator.share){await navigator.share({text});return}}catch(e){if(e&&e.name==='AbortError')return}
     try{await navigator.clipboard.writeText(text);$('#shApp span').textContent='Link copied ✓';setTimeout(()=>{const b=$('#shApp span');if(b)b.textContent='Share This App'},1800)}catch(e){}};
@@ -493,23 +508,23 @@ function settings(){
   <p class="note" style="margin:10px 0 0">Auto follows your phone's setting.</p></div>
   <div class="bbox"><p class="bintro">Backup</p>
   <p class="note" style="margin:0 0 10px">Your progress is saved only on this phone. To move it to a new phone, save a backup, send the file to yourself (email, WhatsApp or Drive), then open it on the new phone with Restore backup.</p>
+  <p class="warn"><b>Important:</b> clearing Chrome’s <b>“Cookies and site data”</b> erases your progress. Save a backup first.</p>
   <div class="tools" style="margin:0;flex-wrap:wrap"><button id="bkSave">Save backup</button><button id="bkLoad">Restore backup</button></div>
   <input type="file" id="bkFile" accept=".json,application/json" hidden>
-  <div id="bkMsg"></div></div>`;
+  <div id="bkMsg"></div></div>
+  <div class="bbox qa"><p class="bintro">Help</p>
+  <details><summary>I cleared Chrome and lost my progress. Why?</summary><p>Your progress is stored in Chrome on this phone. Clearing Chrome’s “Cookies and site data” erases it. When you clear your history, open the Advanced tab and uncheck that box. Save a backup now and then, and if you have one, use Restore backup above.</p></details>
+  <details><summary>The app shows an address bar. What do I do?</summary><p>Your app was installed from an old address. Save a backup, delete the app from your home screen, then open <b>ibnmuneera.com/40-hadeeth</b> in Chrome, tap the three dots and choose Add to Home screen. Then use Restore backup if anything is missing.</p></details>
+  <details><summary>How do I move my progress to a new phone?</summary><p>Tap Save backup, send the file to yourself (email, WhatsApp or Drive), then open the app on the new phone and tap Restore backup.</p></details>
+  <details><summary>Does the app work without internet?</summary><p>Yes. Once it has been opened with internet, everything works offline except Listen and links to other websites.</p></details>
+  <details><summary>How do I get updates?</summary><p>Updates come by themselves. Close the app and open it again, and the newest version loads.</p></details>
+  <p class="note" style="margin:10px 0 0">App link: <b>ibnmuneera.com/40-hadeeth</b></p></div>`;
   document.querySelectorAll('[data-cl]').forEach(b=>b.onclick=()=>{color=b.dataset.cl;store.set('color',color);applyTheme();document.querySelectorAll('[data-cl]').forEach(x=>x.setAttribute('aria-pressed',x.dataset.cl==color))});
   document.querySelectorAll('[data-th]').forEach(b=>b.onclick=()=>{theme=b.dataset.th;store.set('theme',theme);applyTheme();document.querySelectorAll('[data-th]').forEach(x=>x.setAttribute('aria-pressed',x.dataset.th==theme))});
   const setFs=v=>{fs=Math.max(20,Math.min(44,v));store.set('fs',fs);$('#fsx').style.setProperty('--fs',fs+'px');$('#fsv').textContent=fs};
   $('#aUp').onclick=()=>setFs(fs+2);$('#aDn').onclick=()=>setFs(fs-2);
   const msg=(t,ok)=>{$('#bkMsg').innerHTML=`<p class="qres ${ok?'ok':'no'}" style="margin:10px 0 0">${t}</p>`};
-  $('#bkSave').onclick=async()=>{
-    const data={};for(let i=0;i<localStorage.length;i++){const k=localStorage.key(i);if(k&&k.startsWith('arb.'))data[k.slice(4)]=localStorage.getItem(k)}
-    const d=new Date(),day=d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
-    const name='forty-hadeeth-backup-'+day+'.json',txt=JSON.stringify({app:'al-arbaoon-an-nawawiyyah',v:1,date:day,data});
-    const file=new File([txt],name,{type:'application/json'});
-    try{if(navigator.canShare&&navigator.canShare({files:[file]})){await navigator.share({files:[file],title:'Forty Hadeeth backup'});msg('Backup ready. Keep the file somewhere safe.',1);return}}catch(e){if(e&&e.name=='AbortError')return}
-    const a=document.createElement('a');a.href=URL.createObjectURL(file);a.download=name;document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},1000);
-    msg('Backup saved to your downloads as '+name+'.',1);
-  };
+  $('#bkSave').onclick=async()=>{const m=await saveBackup();if(m)msg(m,1)};
   $('#bkLoad').onclick=()=>$('#bkFile').click();
   $('#bkFile').onchange=e=>{
     const f=e.target.files[0];e.target.value='';if(!f)return;
