@@ -111,7 +111,7 @@ main{max-width:860px;margin:0 auto;padding:16px max(16px,env(safe-area-inset-lef
 .btool button{min-width:44px;padding:0 12px;font-size:18px}
 .jump{display:flex;align-items:center;gap:6px;margin-inline-start:auto}
 .jump input{width:4.2em;min-height:44px;font-size:16px;border:1px solid var(--line);border-radius:10px;padding:0 8px;background:var(--bg);color:var(--ink);text-align:center}
-.bscroll{overflow-x:auto;margin:0 -4px}
+.bscroll{overflow-x:auto;margin:0 -4px}@media (min-width:900px){.bscroll.fit{max-width:max(420px,calc((100vh - var(--hh,90px) - 80px)*.692));margin:0 auto}}
 .bpages{min-width:100%;padding:0 4px}
 .bpg{margin:0 0 14px;background:#fff;border:1px solid var(--line);border-radius:6px;overflow:hidden}
 .bpg img{display:block;width:100%;height:auto;aspect-ratio:981/1418}
@@ -435,10 +435,10 @@ function viewer(B,start,back){
     <button id="zDn" aria-label="Zoom out">−</button><button id="zUp" aria-label="Zoom in">+</button>
     <label class="jump">Page <input id="pgIn" type="number" inputmode="numeric" min="1" max="${N}" value="${start||1}"> of ${N}</label>
     <button id="pgGo">Go</button></div>
-  <div class="bscroll" id="bs"><div class="bpages" id="bp" style="width:${zoom*100}%">
+  <div class="bscroll${zoom==1?' fit':''}" id="bs"><div class="bpages" id="bp" style="width:${zoom*100}%">
   ${pages.map(n=>`<figure class="bpg" id="pg${n}"><img src="${B.dir}/${String(n).padStart(2,'0')}.jpg" alt="Page ${n} of the ${B.lang} book" loading="${Math.abs(n-(start||1))<2?'eager':'lazy'}" width="981" height="1418"><figcaption>${n}</figcaption></figure>`).join('')}
   </div></div>`;
-  const setZ=z=>{zoom=Math.max(1,Math.min(3,z));store.set(B.zk,zoom);$('#bp').style.width=zoom*100+'%'};
+  const setZ=z=>{zoom=Math.max(1,Math.min(3,z));store.set(B.zk,zoom);$('#bp').style.width=zoom*100+'%';$('#bs').classList.toggle('fit',zoom==1)};
   $('#zUp').onclick=()=>setZ(zoom+.5);$('#zDn').onclick=()=>setZ(zoom-.5);
   const jump=v=>{if(!$('#pgIn'))return;const n=Math.max(1,Math.min(N,+(typeof v=='number'?v:$('#pgIn').value)||1));$('#pgIn').value=n;const el=$('#pg'+n);window.scrollTo(0,el.getBoundingClientRect().top+window.scrollY-$('header').offsetHeight-60)};
   $('#pgGo').onclick=()=>jump();$('#pgIn').onkeydown=e=>{if(e.key=='Enter')jump()};
