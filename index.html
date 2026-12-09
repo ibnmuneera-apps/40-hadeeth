@@ -274,9 +274,9 @@ let color=store.get('color','maroon');if(!['maroon','emerald','navy','purple'].i
 const HDR={maroon:['#7a0a45','#2a0b1c'],emerald:['#0f4d3a','#0b2a21'],navy:['#1b2e57','#0f1a33'],purple:['#4b2a80','#1d1233']};
 const applyTheme=()=>{if(color=='maroon')delete document.documentElement.dataset.color;else document.documentElement.dataset.color=color;document.documentElement.style.colorScheme=theme=='auto'?'light dark':theme;const dk=theme=='dark'||(theme=='auto'&&matchMedia('(prefers-color-scheme: dark)').matches);const m=document.querySelector('meta[name=theme-color]');if(m)m.content=(HDR[color]||HDR.maroon)[dk?1:0]};
 applyTheme();
-/* daily streak: a day counts when you study (open a hadeeth, flashcards or a test) */
+/* days studied: a day counts when you study (a hadeeth, Benefits, the books, Listen, flashcards or a test); it never resets */
 let DAYS=store.get('days',[]);
-const markDay=()=>{const t=today();if(!DAYS.includes(t)){DAYS.push(t);DAYS=DAYS.slice(-400);store.set('days',DAYS)}};
+const markDay=()=>{const t=today();if(!DAYS.includes(t)){DAYS.push(t);DAYS=DAYS.slice(-5000);store.set('days',DAYS)}};
 const streak=()=>{const set=new Set(DAYS);let t=today();if(!set.has(t))t--;let n=0;while(set.has(t)){n++;t--}return n};
 const bestStreak=()=>{const d=[...new Set(DAYS)].sort((a,b)=>a-b);let best=0,run=0,prev=null;d.forEach(x=>{run=(prev!=null&&x==prev+1)?run+1:1;best=Math.max(best,run);prev=x});return best};
 /* test-me words */
@@ -385,7 +385,7 @@ function homePage(){
   $('#main').innerHTML=`
   <div id="inst">${instHTML()}</div>
   <div class="hero ar">بِسْمِ اللَّهِ الرَّحْمَنِ الرَّحِيمِ</div>
-  ${streak()?`<p class="streak"><b>${streak()}-day streak</b> · keep it going!</p>`:''}
+  ${DAYS.length?`<p class="streak"><b>${DAYS.length} ${DAYS.length==1?'day':'days'} studied</b> · keep going!</p>`:''}
   ${bkDue()?`<div class="bkr" id="bkr"><span><b>Weekly backup:</b> save your progress so it is never lost.</span><button class="p" id="bkrS">Save Backup</button><button id="bkrL">Later</button></div>`:''}
   <div class="tiles home4">
    ${tile('list',svg('book'),'The Hadeeth','All 50, in Arabic and English')}
@@ -1022,7 +1022,7 @@ function go(r){
   pushChain(rest);route();
 }function route(){
   const r=location.hash.slice(1)||'home';askK=null;
-  if(/^(h\d+|t-mix|t\d+|cards-|v-|bt-)/.test(r))markDay();
+  if(/^(h\d+|t-mix|t\d+|cards-|v-|bt-|b\d+|book-|ebook-|listen-)/.test(r))markDay();
   const oc=r.match(/^h(\d+)-cards$/);if(oc)return goRep('cards-'+oc[1]);
   const m=r.match(/^h(\d+)(?:-(vocab))?$/);
   if(m){store.set('last',+m[1]);hadith(+m[1],m[2]||'read')}
