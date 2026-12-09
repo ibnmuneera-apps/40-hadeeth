@@ -66,13 +66,8 @@ header{background:var(--hdr);color:#fff;padding:10px max(16px,env(safe-area-inse
 .hrow h1 .ar{font-size:24px;font-weight:700;display:block;line-height:1.9;margin-bottom:4px}
 .hb{background:transparent;border-color:rgba(255,255,255,.35);color:#fff;min-width:44px;padding:0 10px}
 main{max-width:860px;margin:0 auto;padding:16px max(16px,env(safe-area-inset-left)) 48px}
-
 /* home */
-.prog{display:flex;align-items:center;gap:16px;padding:18px;border-radius:16px;background:var(--panel);border:1px solid var(--line)}
 .ring{width:72px;height:72px;flex:none}
-.prog b{font-size:28px;display:block;line-height:1.1}
-.filters{display:flex;gap:8px;flex-wrap:wrap;margin:16px 0 8px}
-.filters button[aria-pressed=true]{background:var(--band);color:#fff;border-color:var(--band)}
 .list{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,250px),1fr));gap:10px}
 .card{display:grid;grid-template-columns:auto minmax(0,1fr);gap:6px 12px;text-align:start;padding:12px 14px;border-radius:14px;min-height:0;align-items:center}
 .card .num{grid-row:span 2;width:40px;height:40px;border-radius:50%;display:grid;place-items:center;background:var(--panel);font-weight:700;border:1px solid var(--line)}
@@ -91,12 +86,9 @@ main{max-width:860px;margin:0 auto;padding:16px max(16px,env(safe-area-inset-lef
 .tile.wide{grid-column:1/-1;aspect-ratio:auto;flex-direction:row;min-height:96px;gap:16px}
 .tile.wide .tt{text-align:start}
 .tiles .tile.t10 .tt span{min-height:0}.tiles .tile.t10{justify-content:flex-start;align-items:center;grid-column:1/-1;flex-direction:row;min-height:0;padding:16px 18px;gap:16px}.tile.t10 .tt{text-align:start}
-@media(min-width:700px){.tiles{grid-auto-rows:auto}.tiles .tile.tw .tt span{min-height:0}.tiles .tile.tw{justify-content:flex-start;align-items:center;grid-column:1/-1;flex-direction:row;min-height:0;padding:16px 18px;gap:16px}.tile.tw .tt{text-align:start}}
+@media(min-width:700px){.tiles{grid-auto-rows:auto}}
 .tcard{display:block}.tcard .tbtns{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
 .tbtns a{word-break:break-all;display:inline-flex;align-items:center;min-height:44px;padding:0 16px;border-radius:10px;border:1px solid var(--line);background:var(--bg);color:inherit;text-decoration:none;font-weight:600}
-.lwrap{grid-template-columns:1fr!important;grid-auto-rows:auto!important;margin-top:12px}
-.tile.lw{flex-direction:row!important;min-height:0!important;aspect-ratio:auto!important;padding:16px 18px!important;gap:16px}
-.tile.lw .tt{text-align:start!important}
 .ytbox{position:relative;width:100%;aspect-ratio:16/9;border-radius:14px;overflow:hidden;background:#000;margin:4px 0 8px}
 .ytbox iframe,.ytbox>div{position:absolute;inset:0;width:100%;height:100%;border:0}
 .ytph{display:grid;place-items:center;color:#fff;text-align:center;padding:16px;font-size:15px;line-height:1.5}
@@ -144,9 +136,9 @@ main{max-width:860px;margin:0 auto;padding:16px max(16px,env(safe-area-inset-lef
 .warn{margin:0 0 10px;padding:10px 12px;border-radius:12px;background:color-mix(in srgb,#d33 9%,var(--bg));border:1px solid color-mix(in srgb,#d33 35%,var(--bg));font-size:14px;line-height:1.45}
 .qa details{border-top:1px solid var(--line);padding:10px 0}.qa details:first-of-type{border-top:0}.qa summary{font-weight:600;font-size:15px;cursor:pointer}.qa details p{margin:8px 0 0;font-size:14.5px;line-height:1.5}
 .bbox{margin-top:18px;padding:16px 18px;border-radius:16px;background:var(--panel);border:1px solid var(--line)}
-.bbox h2,.glist b{font:600 16px Inter,sans-serif;margin:0 0 8px;color:var(--ink)}
-.blist,.glist{margin:0;padding-inline-start:1.4em;font-family:"Source Serif 4",Georgia,Amiri,serif;font-size:17px;line-height:1.65}
-.blist li,.glist li{margin:0 0 .7em;padding-inline-start:.2em}
+.bbox h2{font:600 16px Inter,sans-serif;margin:0 0 8px;color:var(--ink)}
+.blist{margin:0;padding-inline-start:1.4em;font-family:"Source Serif 4",Georgia,Amiri,serif;font-size:17px;line-height:1.65}
+.blist li{margin:0 0 .7em;padding-inline-start:.2em}
 .glist p{margin:4px 0 0}
 .lead{font-family:"Source Serif 4",Georgia,serif;font-size:17px;line-height:1.65}
 .brand{text-align:center;font-weight:600;font-size:14px;color:var(--soft);margin:22px 0 4px;letter-spacing:.01em}
@@ -183,7 +175,6 @@ main.sl{animation:sl .22s ease-out}main.sr{animation:sr .22s ease-out}
 .tabs button{flex:1;padding:0 6px}
 .tabs button[aria-selected=true]{background:var(--band);color:#fff;border-color:var(--band)}
 .tools{display:flex;gap:6px;flex-wrap:wrap;align-items:center;margin-bottom:10px}.tools button{padding:0 11px}
-.tools .sp{flex:1}
 .txt{font-size:var(--fs,28px);line-height:2.3;text-align:right;word-spacing:.12em}
 .txt p{margin:0 0 .7em}
 .seg{border-radius:6px;cursor:pointer;transition:background .15s;-webkit-tap-highlight-color:transparent;padding:.05em 0}
@@ -278,8 +269,6 @@ applyTheme();
 /* days studied: a day counts when you study (a hadeeth, Benefits, the books, Listen, flashcards or a test); it never resets */
 let DAYS=store.get('days',[]);
 const markDay=()=>{const t=today();if(!DAYS.includes(t)){DAYS.push(t);DAYS=DAYS.slice(-5000);store.set('days',DAYS)}};
-const streak=()=>{const set=new Set(DAYS);let t=today();if(!set.has(t))t--;let n=0;while(set.has(t)){n++;t--}return n};
-const bestStreak=()=>{const d=[...new Set(DAYS)].sort((a,b)=>a-b);let best=0,run=0,prev=null;d.forEach(x=>{run=(prev!=null&&x==prev+1)?run+1:1;best=Math.max(best,run);prev=x});return best};
 /* test-me words */
 function testRun(r,ctr){
   if(r.h||r.t=='ﷺ')return runHTML(r);
@@ -436,43 +425,22 @@ function list(){
     const qn=$('#qn');qn.hidden=!raw;qn.textContent=raw?(shown?shown+(shown==1?' hadeeth found':' hadeeth found'):'No hadeeth found. Try another word.'):''};
   q.oninput=run;if(listQ)run();
 }
-const PG=[0,3,4,6,7,8,9,10,11,12,13,14,15,16,17,18,19,20,21,22,24,25,26,27,28,30,31,32,33,34,36,37,38,39,40,41,42,43,44,45,46,47,48,49,50,51,52,54,55,56,57];
-let benFrom=null,bookFrom='matn',zoom=num(store.get('zoom',1),1,1,3);
-function book(start){
-  stop();header(null,{ar:'المَتْنُ بِالعَرَبِيَّةِ',en:'The Matn (Arabic)',back:bookFrom});
-  const pages=Array.from({length:57},(_,i)=>i+1);
+const PG=[0,3,4,6,7,8,9,10,11,12,13,14,15,16,17,18,19,20,21,22,24,25,26,27,28,30,31,32,33,34,36,37,38,39,40,41,42,43,44,45,46,47,48,49,50,51,52,53,54,55,56];
+let benFrom=null,bookFrom='matn';
+const BOOKS={book:{dir:'book',n:56,zk:'zoom',lang:'Arabic',ar:'المَتْنُ بِالعَرَبِيَّةِ',en:'The Matn (Arabic)'},ebook:{dir:'ebook',n:61,zk:'ezoom',lang:'English',ar:'المَتْنُ بِالإِنْجِلِيزِيَّةِ',en:'The Matn (English)'}};
+function viewer(B,start,back){
+  stop();header(null,{ar:B.ar,en:B.en,back});
+  let zoom=num(store.get(B.zk,1),1,1,3);const N=B.n,pages=Array.from({length:N},(_,i)=>i+1);
   $('#main').innerHTML=`<div class="btool">
     <button id="zDn" aria-label="Zoom out">−</button><button id="zUp" aria-label="Zoom in">+</button>
-    <label class="jump">Page <input id="pgIn" type="number" inputmode="numeric" min="1" max="57" value="${start||1}"> of 57</label>
+    <label class="jump">Page <input id="pgIn" type="number" inputmode="numeric" min="1" max="${N}" value="${start||1}"> of ${N}</label>
     <button id="pgGo">Go</button></div>
   <div class="bscroll" id="bs"><div class="bpages" id="bp" style="width:${zoom*100}%">
-  ${pages.map(n=>`<figure class="bpg" id="pg${n}"><img src="book/${String(n).padStart(2,'0')}.jpg" alt="Page ${n} of the Arabic book" loading="${Math.abs(n-(start||1))<2?'eager':'lazy'}" width="981" height="1418"><figcaption>${n}</figcaption></figure>`).join('')}
+  ${pages.map(n=>`<figure class="bpg" id="pg${n}"><img src="${B.dir}/${String(n).padStart(2,'0')}.jpg" alt="Page ${n} of the ${B.lang} book" loading="${Math.abs(n-(start||1))<2?'eager':'lazy'}" width="981" height="1418"><figcaption>${n}</figcaption></figure>`).join('')}
   </div></div>`;
-  const setZ=z=>{zoom=Math.max(1,Math.min(3,z));store.set('zoom',zoom);$('#bp').style.width=zoom*100+'%'};
+  const setZ=z=>{zoom=Math.max(1,Math.min(3,z));store.set(B.zk,zoom);$('#bp').style.width=zoom*100+'%'};
   $('#zUp').onclick=()=>setZ(zoom+.5);$('#zDn').onclick=()=>setZ(zoom-.5);
-  const jump=v=>{if(!$('#pgIn'))return;const n=Math.max(1,Math.min(57,+(typeof v=='number'?v:$('#pgIn').value)||1));$('#pgIn').value=n;const el=$('#pg'+n);window.scrollTo(0,el.getBoundingClientRect().top+window.scrollY-$('header').offsetHeight-60)};
-  $('#pgGo').onclick=()=>jump();$('#pgIn').onkeydown=e=>{if(e.key=='Enter')jump()};
-  document.documentElement.style.setProperty('--hh',$('header').offsetHeight+'px');
-  if(window.bookIO)bookIO.disconnect();const io=window.bookIO=new IntersectionObserver(es=>{const inp=$('#pgIn');if(!inp){bookIO.disconnect();return}es.forEach(e=>{if(e.isIntersecting&&document.activeElement!==inp)inp.value=e.target.id.slice(2)})},{rootMargin:'-45% 0px -45% 0px'});
-  document.querySelectorAll('.bpg').forEach(f=>io.observe(f));
-  if(start>1)setTimeout(()=>jump(start),60);
-}
-
-let ebFrom='matn',ezoom=num(store.get('ezoom',1),1,1,3);
-const EN_PAGES=61;
-function ebook(start){
-  stop();header(null,{ar:'المَتْنُ بِالإِنْجِلِيزِيَّةِ',en:'The Matn (English)',back:ebFrom});
-  const pages=Array.from({length:EN_PAGES},(_,i)=>i+1);
-  $('#main').innerHTML=`<div class="btool">
-    <button id="zDn" aria-label="Zoom out">−</button><button id="zUp" aria-label="Zoom in">+</button>
-    <label class="jump">Page <input id="pgIn" type="number" inputmode="numeric" min="1" max="${EN_PAGES}" value="${start||1}"> of ${EN_PAGES}</label>
-    <button id="pgGo">Go</button></div>
-  <div class="bscroll" id="bs"><div class="bpages" id="bp" style="width:${ezoom*100}%">
-  ${pages.map(n=>`<figure class="bpg" id="pg${n}"><img src="ebook/${String(n).padStart(2,'0')}.jpg" alt="Page ${n} of the English book" loading="${Math.abs(n-(start||1))<2?'eager':'lazy'}" width="981" height="1418"><figcaption>${n}</figcaption></figure>`).join('')}
-  </div></div>`;
-  const setZ=z=>{ezoom=Math.max(1,Math.min(3,z));store.set('ezoom',ezoom);$('#bp').style.width=ezoom*100+'%'};
-  $('#zUp').onclick=()=>setZ(ezoom+.5);$('#zDn').onclick=()=>setZ(ezoom-.5);
-  const jump=v=>{if(!$('#pgIn'))return;const n=Math.max(1,Math.min(EN_PAGES,+(typeof v=='number'?v:$('#pgIn').value)||1));$('#pgIn').value=n;const el=$('#pg'+n);window.scrollTo(0,el.getBoundingClientRect().top+window.scrollY-$('header').offsetHeight-60)};
+  const jump=v=>{if(!$('#pgIn'))return;const n=Math.max(1,Math.min(N,+(typeof v=='number'?v:$('#pgIn').value)||1));$('#pgIn').value=n;const el=$('#pg'+n);window.scrollTo(0,el.getBoundingClientRect().top+window.scrollY-$('header').offsetHeight-60)};
   $('#pgGo').onclick=()=>jump();$('#pgIn').onkeydown=e=>{if(e.key=='Enter')jump()};
   document.documentElement.style.setProperty('--hh',$('header').offsetHeight+'px');
   if(window.bookIO)bookIO.disconnect();const io=window.bookIO=new IntersectionObserver(es=>{const inp=$('#pgIn');if(!inp){bookIO.disconnect();return}es.forEach(e=>{if(e.isIntersecting&&document.activeElement!==inp)inp.value=e.target.id.slice(2)})},{rootMargin:'-45% 0px -45% 0px'});
@@ -931,7 +899,6 @@ function paintSel(){document.querySelectorAll('.seg').forEach(s=>{const i=+s.dat
 
 function stop(){}
 
-
 function vocab(h){
   $('#tb').innerHTML=`<p class="vh">${h.vocab.length} words from this hadeeth, in the form they appear in the text</p>
   <div class="vl">${h.vocab.map(v=>`<div class="v"><span class="ar">${esc(v.a)}</span><span>${esc(v.e)}</span></div>`).join('')}</div>`;
@@ -983,7 +950,6 @@ function runDeck(key,deck,showSrc){
 }
 function shuffle(o){for(let i=o.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[o[i],o[j]]=[o[j],o[i]]}return o}
 
-
 /* swipe left = next hadeeth, swipe right = previous (hadeeth pages and benefits pages) */
 let sw=null;
 document.addEventListener('touchstart',e=>{if(e.touches.length!==1){sw=null;return}const t=e.touches[0],W=window.innerWidth;sw=(t.clientX<24||t.clientX>W-24)?null:{x:t.clientX,y:t.clientY,t:Date.now()}},{passive:true});
@@ -1010,7 +976,7 @@ function parentOf(r){
   if(r==='book'||r==='ebook')return 'matn';
   if(r==='cards'||r==='progress'||r==='tests')return 'review';
   if(/^book-\d+$/.test(r))return bookFrom||'matn';
-  if(/^ebook-\d+$/.test(r))return ebFrom||'matn';
+  if(/^ebook-\d+$/.test(r))return 'matn';
   if(/^tests-[hvb]$/.test(r))return 'review';
   if(/^t(-mix|\d+)$/.test(r))return 'tests-h';
   if(/^v-/.test(r))return 'tests-v';
@@ -1040,8 +1006,8 @@ function go(r){
   const oc=r.match(/^h(\d+)-cards$/);if(oc)return goRep('cards-'+oc[1]);
   const m=r.match(/^h(\d+)(?:-(vocab))?$/);
   if(m){store.set('last',+m[1]);hadith(+m[1],m[2]||'read')}
-  else if(r=='book'||/^book-\d+$/.test(r)){if(r=='book')bookFrom='matn';book(+(r.split('-')[1]||1));return}
-  else if(r=='ebook'||/^ebook-\d+$/.test(r)){if(r=='ebook')ebFrom='matn';ebook(+(r.split('-')[1]||1));return}
+  else if(r=='book'||/^book-\d+$/.test(r)){if(r=='book')bookFrom='matn';viewer(BOOKS.book,+(r.split('-')[1]||1),bookFrom);return}
+  else if(r=='ebook'||/^ebook-\d+$/.test(r)){viewer(BOOKS.ebook,+(r.split('-')[1]||1),'matn');return}
   else if(r=='tests'||r=='review')reviewPage();else if(r=='matn')matnPage();else if(r=='tests-h'){askT=null;tests()}else if(r=='tests-v')vtestMenu();else if(r=='tests-b')btestMenu();else if(/^bt-(mix|\d+)$/.test(r))bquiz(r.slice(3));else if(/^v-(all|nw|rj|\d+)$/.test(r))vquiz(r.slice(2));else if(/^t(-mix|\d+)$/.test(r)){const k=r.slice(1)=='-mix'?'mix':r.slice(1);if(qz&&qz.key!==k){qz=null}askT=null;quiz(k)}
   else if(r=='list')list();else if(r=='guidelines')guidelines();else if(r=='benefits'){askBR=false;benefitsList()}else if(/^b\d+$/.test(r))benefit(+r.slice(1));else if(r=='about')about();else if(r=='listen')listenMenu();else if(r=='teachers')teachersPage();else if(r=='progress')progressPage();else if(/^listen-[a-z]+$/.test(r))listenPage(r.slice(7));else if(r=='settings')settings();else if(r=='complete')complete();else if(r=='complete-fluent')complete('fluent');else if(r=='cards')cardsMenu();else if(/^cards-(all|nw|rj|\d+)$/.test(r))deckPage(r.slice(6));else homePage();
   window.scrollTo(0,0);
