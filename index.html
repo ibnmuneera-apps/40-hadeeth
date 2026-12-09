@@ -636,12 +636,11 @@ function reviewPage(){
   stop();header(null,{ar:'المُرَاجَعَةُ',en:'Review',back:'home'});
   $('#main').innerHTML=`<div class="tiles">
    ${tile('cards',svg('cards'),'Flashcards','By hadeeth or the whole book')}
-   ${tile('tests-v',svg('test'),'Vocabulary Test','Arabic word → English meaning')}
    ${tile('tests-h',svg('test'),'Hadeeth Test','Narrator, wording and meaning')}
    ${tile('tests-b',svg('gem'),'Benefits Test','From al-⁠Fawzaan’s explanation')}
-   ${tile('progress',svg('chart'),'My Progress','How much you have memorized and tested','t10')}
-  </div>${Object.keys(best).length?`<div style="margin-top:14px">${rsHTML('all','Your scores in all three tests','Clear all your scores in the Vocabulary, Hadeeth and Benefits Tests?')}</div>`:''}`;
-  bindRs('all',()=>true,reviewPage,()=>{qz=vz=bz=null;store.set('qprog',{})});
+   ${tile('progress',svg('chart'),'My Progress','How much you have memorized and tested')}
+  </div>${Object.keys(best).length?`<div style="margin-top:14px">${rsHTML('all','Your scores in both tests','Clear all your scores in the Hadeeth and Benefits Tests?')}</div>`:''}`;
+  bindRs('all',()=>true,reviewPage,()=>{qz=bz=null;store.set('qprog',{})});
   document.querySelectorAll('[data-go]').forEach(b=>b.onclick=()=>go(b.dataset.go));
 }
 function matnPage(){
@@ -652,64 +651,6 @@ function matnPage(){
    <a class="tile t10" href="https://a-alqasim.com/books/02mutoon/" target="_blank" rel="noopener"><span class="ti">${svg('globe')}</span><span class="tt"><b>The Shaykh’s Website</b><span>Read or download the book for free on Shaykh ʿAbdul-Muḥsin al-Qaasim’s website</span></span></a>
   </div>`;
   document.querySelectorAll('[data-go]').forEach(b=>b.onclick=()=>go(b.dataset.go));
-}
-function testsHome(){
-  stop();header(null,{ar:'اِخْتَبِرْ نَفْسَكَ',en:'Test Yourself',back:'home'});
-  $('#main').innerHTML=`<div class="tiles">
-   ${tile('tests-v',svg('cards'),'Vocabulary Test','Arabic word → English meaning')}
-   ${tile('tests-h',svg('test'),'Hadeeth Test','Narrator, wording and meaning')}
-   ${tile('tests-b',svg('gem'),'Benefits Test','From al-⁠Fawzaan’s explanation')}
-  </div>${Object.keys(best).length?`<div style="margin-top:14px">${rsHTML('all','Your scores in all three tests','Clear all your scores in the Vocabulary, Hadeeth and Benefits Tests?')}</div>`:''}`;
-  bindRs('all',()=>true,testsHome,()=>{qz=vz=bz=null;store.set('qprog',{})});
-  document.querySelectorAll('[data-go]').forEach(b=>b.onclick=()=>go(b.dataset.go));
-}
-const vSet=k=>k=='all'?DATA:k=='nw'?DATA.filter(h=>!h.rajab):k=='rj'?DATA.filter(h=>h.rajab):(DATA[+k-1]?[DATA[+k-1]]:[]);
-const vTitle=k=>k=='all'?'Whole book':k=='nw'?'An-Nawawi’s 42':k=='rj'?'Ibn Rajab’s 8':'Hadeeth '+k;
-const vCount=k=>{const w=vSet(k).reduce((t,h)=>t+h.vocab.length,0);return /^\d+$/.test(k)?w:Math.min(10,w)};
-function vtestMenu(){
-  stop();header(null,{ar:'اِخْتِبَارُ المُفْرَدَاتِ',en:'Vocabulary Test',back:'review'});
-  const bl=k=>best['v-'+k]!=null?' · '+best['v-'+k]+' correct out of '+vCount(k):'';
-  const opt=(k,n,t)=>{const full=vSet(k).every(h=>best['v-'+h.n]!=null&&best['v-'+h.n]==h.vocab.length);return `<button class="card ${full?'done':''}" data-go="v-${k}"><span class="num">${full?'✓':n}</span><span class="t" style="font-size:18px;line-height:1.35">${t}</span><span class="note" style="margin:0">10 random words${bl(k)}${progTag('v-'+k)}</span></button>`}
-  const vDone=DATA.filter(h=>best['v-'+h.n]!=null).length,vAny=Object.keys(best).some(k=>/^v-/.test(k));
-  $('#main').innerHTML=(vAny?rsHTML('vall',vDone+' of 50 hadeeth tests completed','Clear all your Vocabulary Test scores?'):'')+`<p class="note" style="margin:2px 0 10px">See an Arabic word and choose its English meaning.</p>
-  <div class="list">${opt('all',50,'The whole book')}${opt('nw',42,'Imaam an-Nawawi’s forty-two')}${opt('rj',8,'The addition of Ibn Rajab')}</div>
-  <div class="sec">One hadeeth</div><div class="list">${DATA.map(h=>{const c=h.vocab.length,b=best['v-'+h.n],full=b!=null&&b==c;return `<button class="card ${full?'done':''}" data-go="v-${h.n}"><span class="num">${full?'✓':h.n}</span><span class="t ar">${esc(h.title)}</span><span class="note" style="margin:0">${c} ${c==1?'word':'words'}${b!=null?' · '+b+' correct out of '+c:''}${progTag('v-'+h.n)}</span></button>`}).join('')}</div>`;
-  document.querySelectorAll('[data-go]').forEach(b=>b.onclick=()=>go(b.dataset.go));
-  bindRs('vall',k=>/^v-/.test(k),vtestMenu,()=>{vz=null;const p=store.get('qprog',{})||{};Object.keys(p).forEach(x=>{if(x.startsWith('v-'))delete p[x]});store.set('qprog',p)});
-}
-let vz=null;
-const shuf=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
-function startV(k){
-  const set=vSet(k),words=uniqW(set.flatMap(h=>h.vocab.map(v=>({...v,n:h.n}))));
-  const all=DATA.flatMap(h=>h.vocab.map(v=>({...v,n:h.n})));
-  const pick=shuf(words).slice(0,vCount(k));
-  const qs=pick.map(w=>{
-    const seen=new Set([w.e.trim().toLowerCase()]),wrong=[];
-    for(const pool of [shuf(words),shuf(all)])for(const x of pool){if(wrong.length>=3)break;const e=x.e.trim(),key=e.toLowerCase();if(seen.has(key))continue;seen.add(key);wrong.push(e)}
-    const o=shuf([w.e,...wrong]);return {p:w.a,n:w.n,o,a:o.indexOf(w.e)}});
-  vz={k,qs,i:0,score:0,picked:null};
-}
-function vquiz(k){
-  stop();
-  if(!vSet(k).length)return go('tests-v');
-  const h=/^\d+$/.test(k)?DATA[+k-1]:null,pid='v-'+k;
-  header(null,{ar:h?h.title:'اِخْتِبَارُ المُفْرَدَاتِ',en:'Vocabulary Test · '+vTitle(k),back:'tests-v'});
-  if(!vz||vz.k!==k){if(askResume(pid,z=>{vz={k,...z};vquiz(k)},()=>{startV(k);vquiz(k)}))return;startV(k)}
-  const t=vz.qs.length,bk='v-'+k;
-  if(vz.i>=t){
-    clearP(pid);if(best[bk]==null||vz.score>best[bk]){best[bk]=vz.score;store.set('best',best)}
-    $('#main').innerHTML=rsHTML('v1','Best score: '+best[bk]+' correct out of '+t,'Clear your score for this test?')+`<div class="fc" style="cursor:default"><div><div class="en">${vz.score} correct out of ${t}</div><p>${vz.score==t?'Maa shaa’ Allaah, all correct!':'Review the words you missed and try again.'}</p></div></div>
-    <div class="fcbar"><button id="again">Try again</button><button id="back" class="know">Back</button></div>`;
-    $('#again').onclick=()=>{vz=null;clearP(pid);vquiz(k)};$('#back').onclick=()=>go('tests-v');bindRs('v1',x=>x==bk,()=>vquiz(k),()=>{vz=null;clearP(pid)});return;
-  }
-  const q=vz.qs[vz.i],pk=vz.picked,cls=j=>pk==null?'':j==q.a?'right':j==pk?'wrong':'dim';
-  $('#main').innerHTML=`${best[bk]!=null?rsHTML('v1','Best score: '+best[bk]+' correct out of '+t,'Clear your score for this test and start again?'):''}<div class="fcmeta"><span>Question ${vz.i+1} of ${t}</span><span>Score ${vz.score}</span></div>
-  <div class="qbox">${h?'':`<div class="qsrc">From hadeeth ${q.n}</div>`}<div class="qq">What does this word mean?</div><div class="qp ar">${esc(q.p)}</div></div>
-  <div class="opts">${q.o.map((o,j)=>`<button class="opt ${cls(j)}" data-j="${j}" ${pk!=null?'disabled':''}>${esc(o)}</button>`).join('')}</div>
-  ${pk!=null?`<p class="qres ${pk==q.a?'ok':'no'}">${pk==q.a?'Correct':'Not quite. The correct answer is in green.'}</p><div class="fcbar"><button id="nextq" class="know">${vz.i+1<t?'Next question':'See my score'}</button></div>`:''}`;
-  document.querySelectorAll('.opt').forEach(b=>b.onclick=()=>{if(vz.picked!=null)return;vz.picked=+b.dataset.j;if(vz.picked==q.a)vz.score++;saveP(pid,vz);vquiz(k)});
-  if(pk!=null)$('#nextq').onclick=()=>{vz.i++;vz.picked=null;if(vz.i<vz.qs.length)saveP(pid,vz);vquiz(k);window.scrollTo(0,0)};
-  bindRs('v1',x=>x==bk,()=>vquiz(k),()=>{vz=null;clearP(pid)});
 }
 function btestMenu(){
   stop();header(null,{ar:'اِخْتِبَارُ الفَوَائِدِ',en:'Benefits Test',back:'review'});
@@ -802,16 +743,14 @@ const TEACHERS=[
 function progressPage(){
   stop();header(null,{ar:'تَقَدُّمِي',en:'My Progress',back:'review'});
   const pc=(a,b)=>b?Math.round(a*100/b):0;
-  const vH=DATA.filter(h=>h.vocab&&h.vocab.length),vF=vH.filter(h=>best['v-'+h.n]==h.vocab.length).length;
   const qH=DATA.filter(h=>(QUIZ[h.n]||[]).length),qF=qH.filter(h=>best[h.n]==QUIZ[h.n].length).length;
   const bN=Object.keys(BTEST).filter(n=>BTEST[n].length),bF=bN.filter(n=>best['b-'+n]==BTEST[n].length).length;
   const rows=[['Memorized',done.size,DATA.length,'hadeeth marked memorized'],
-   ['Vocabulary Test',vF,vH.length,'hadeeth with every word correct'],
    ['Hadeeth Test',qF,qH.length,'hadeeth with every answer correct'],
    ['Benefits Test',bF,bN.length,'hadeeth with every answer correct']];
   const tot=Math.round(rows.reduce((t,r)=>t+pc(r[1],r[2]),0)/rows.length);
   const bar=(t,p,sub,big)=>`<div class="pg${big?' pgt':''}"><div class="pgh"><b>${t}</b><span>${p}%</span></div><div class="pgb"><i style="width:${p}%"></i></div>${sub?`<p class="note" style="margin:6px 0 0">${sub}</p>`:''}</div>`;
-  $('#main').innerHTML=`<div class="bbox" style="margin-top:4px">${bar('Total completion',tot,'The average of the four below.',1)}</div>
+  $('#main').innerHTML=`<div class="bbox" style="margin-top:4px">${bar('Total completion',tot,'The average of the three below.',1)}</div>
   <div class="bbox">${rows.map(r=>bar(r[0],pc(r[1],r[2]),r[1]+' of '+r[2]+' '+r[3])).join('')}</div>
   <p class="note" style="text-align:center">A test counts when every answer in it is correct. Keep going, and may Allaah make it easy for you.</p>`;
 }
@@ -952,6 +891,7 @@ function runDeck(key,deck,showSrc){
   $('#dir').onclick=()=>{fc.dir=fc.dir=='ae'?'ea':'ae';fc.flip=false;redraw()};
 }
 function shuffle(o){for(let i=o.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[o[i],o[j]]=[o[j],o[i]]}return o}
+const shuf=a=>shuffle(a.slice());
 
 /* swipe left = next hadeeth, swipe right = previous (hadeeth pages and benefits pages) */
 let sw=null;
@@ -980,9 +920,8 @@ function parentOf(r){
   if(r==='cards'||r==='progress'||r==='tests')return 'review';
   if(/^book-\d+$/.test(r))return bookFrom||'matn';
   if(/^ebook-\d+$/.test(r))return 'matn';
-  if(/^tests-[hvb]$/.test(r))return 'review';
+  if(/^tests-[hb]$/.test(r))return 'review';
   if(/^t(-mix|\d+)$/.test(r))return 'tests-h';
-  if(/^v-/.test(r))return 'tests-v';
   if(/^bt-/.test(r))return 'tests-b';
   if(/^cards-/.test(r))return 'cards';
   if(/^listen-/.test(r))return 'listen';
@@ -1005,13 +944,13 @@ function go(r){
   pushChain(rest);route();
 }function route(){
   const r=location.hash.slice(1)||'home';askK=null;
-  if(/^(h\d+|t-mix|t\d+|cards-|v-|bt-|b\d+|book-|ebook-|listen-)/.test(r))markDay();
+  if(/^(h\d+|t-mix|t\d+|cards-|bt-|b\d+|book-|ebook-|listen-)/.test(r))markDay();
   const oc=r.match(/^h(\d+)-cards$/);if(oc)return goRep('cards-'+oc[1]);
   const m=r.match(/^h(\d+)(?:-(vocab))?$/);
   if(m){store.set('last',+m[1]);hadith(+m[1],m[2]||'read')}
   else if(r=='book'||/^book-\d+$/.test(r)){if(r=='book')bookFrom='matn';viewer(BOOKS.book,+(r.split('-')[1]||1),bookFrom);return}
   else if(r=='ebook'||/^ebook-\d+$/.test(r)){viewer(BOOKS.ebook,+(r.split('-')[1]||1),'matn');return}
-  else if(r=='tests'||r=='review')reviewPage();else if(r=='matn')matnPage();else if(r=='tests-h'){askT=null;tests()}else if(r=='tests-v')vtestMenu();else if(r=='tests-b')btestMenu();else if(/^bt-(mix|\d+)$/.test(r))bquiz(r.slice(3));else if(/^v-(all|nw|rj|\d+)$/.test(r))vquiz(r.slice(2));else if(/^t(-mix|\d+)$/.test(r)){const k=r.slice(1)=='-mix'?'mix':r.slice(1);if(qz&&qz.key!==k){qz=null}askT=null;quiz(k)}
+  else if(r=='tests'||r=='review')reviewPage();else if(r=='matn')matnPage();else if(r=='tests-h'){askT=null;tests()}else if(r=='tests-b')btestMenu();else if(/^bt-(mix|\d+)$/.test(r))bquiz(r.slice(3));else if(/^t(-mix|\d+)$/.test(r)){const k=r.slice(1)=='-mix'?'mix':r.slice(1);if(qz&&qz.key!==k){qz=null}askT=null;quiz(k)}
   else if(r=='list')list();else if(r=='guidelines')guidelines();else if(r=='benefits'){askBR=false;benefitsList()}else if(/^b\d+$/.test(r))benefit(+r.slice(1));else if(r=='about')about();else if(r=='listen')listenMenu();else if(r=='teachers')teachersPage();else if(r=='progress')progressPage();else if(/^listen-[a-z]+$/.test(r))listenPage(r.slice(7));else if(r=='settings')settings();else if(r=='complete')complete();else if(r=='complete-fluent')complete('fluent');else if(r=='cards')cardsMenu();else if(/^cards-(all|nw|rj|\d+)$/.test(r))deckPage(r.slice(6));else homePage();
   window.scrollTo(0,0);
   if(slideDir){const mm=$('#main');mm.classList.remove('sl','sr');void mm.offsetWidth;mm.classList.add(slideDir=='l'?'sl':'sr');slideDir=null}
