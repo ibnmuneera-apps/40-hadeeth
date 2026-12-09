@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta name="theme-color" content="#7a0a45">
+<meta name="theme-color" content="#4b2a80">
 <meta name="description" content="A free app to memorize, review and test yourself on all 50 hadeeth, in Arabic and English.">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="Ibn Muneera Apps">
@@ -270,7 +270,7 @@ let cur=null,sel=null,hideMode=false;
 let testLv=store.get('tlv','some');if(testLv!='all')testLv='some';
 /* night mode */
 let theme=store.get('theme','auto');if(!['auto','light','dark'].includes(theme))theme='auto';
-let color=store.get('color','maroon');if(!['maroon','emerald','navy','purple'].includes(color))color='maroon';
+let color=store.get('color','purple');if(!['maroon','emerald','navy','purple'].includes(color))color='purple';
 const HDR={maroon:['#7a0a45','#2a0b1c'],emerald:['#0f4d3a','#0b2a21'],navy:['#1b2e57','#0f1a33'],purple:['#4b2a80','#1d1233']};
 const applyTheme=()=>{if(color=='maroon')delete document.documentElement.dataset.color;else document.documentElement.dataset.color=color;document.documentElement.style.colorScheme=theme=='auto'?'light dark':theme;const dk=theme=='dark'||(theme=='auto'&&matchMedia('(prefers-color-scheme: dark)').matches);const m=document.querySelector('meta[name=theme-color]');if(m)m.content=(HDR[color]||HDR.maroon)[dk?1:0]};
 applyTheme();
@@ -498,7 +498,7 @@ function complete(kind){
 function settings(){
   stop();header(null,{ar:'إِعْدَادَاتُ التَّطْبِيقِ',en:'App Settings',back:'home'});
   $('#main').innerHTML=`<div class="bbox"><p class="bintro">Color</p>
-  <div class="seg2 clr" id="clr" role="group" aria-label="Color">${[['maroon','Maroon','#7a0a45'],['emerald','Emerald','#136b4f'],['navy','Navy','#1b2e57'],['purple','Purple','#5a3597']].map(([k,l,c])=>`<button data-cl="${k}" aria-pressed="${color==k}"><i style="background:${c}"></i>${l}</button>`).join('')}</div>
+  <div class="seg2 clr" id="clr" role="group" aria-label="Color">${[['purple','Purple','#5a3597'],['maroon','Maroon','#7a0a45'],['emerald','Emerald','#136b4f'],['navy','Navy','#1b2e57']].map(([k,l,c])=>`<button data-cl="${k}" aria-pressed="${color==k}"><i style="background:${c}"></i>${l}</button>`).join('')}</div>
   <p class="note" style="margin:10px 0 0">The hadeeth text stays pink in every color.</p></div>
   <div class="bbox"><p class="bintro">Arabic text size</p>
   <div class="tools" style="margin:0"><button id="aDn" aria-label="Smaller text">A−</button><button id="aUp" aria-label="Larger text">A+</button><span class="note" id="fsv" style="margin-inline-start:6px">${fs}</span></div>
