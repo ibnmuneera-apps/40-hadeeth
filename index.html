@@ -264,12 +264,13 @@ let done=new Set(store.get('done',[]));
 let fluent=new Set(store.get('fluent',[]));
 const today=()=>{const d=new Date();return Math.floor((d.getTime()-d.getTimezoneOffset()*6e4)/864e5)};
 try{localStorage.removeItem('arb.rev')}catch(e){}
-let fs=store.get('fs',28),showTr=store.get('tr',true);
+const num=(v,d,lo,hi)=>{v=+v;return Number.isFinite(v)?Math.min(hi,Math.max(lo,v)):d};
+let fs=num(store.get('fs',28),28,20,44),showTr=store.get('tr',true)!==false;
 let cur=null,sel=null,hideMode=false;
 let testLv=store.get('tlv','some');if(testLv!='all')testLv='some';
 /* night mode */
-let theme=store.get('theme','auto');
-let color=store.get('color','maroon');
+let theme=store.get('theme','auto');if(!['auto','light','dark'].includes(theme))theme='auto';
+let color=store.get('color','maroon');if(!['maroon','emerald','navy','purple'].includes(color))color='maroon';
 const HDR={maroon:['#7a0a45','#2a0b1c'],emerald:['#0f4d3a','#0b2a21'],navy:['#1b2e57','#0f1a33'],purple:['#4b2a80','#1d1233']};
 const applyTheme=()=>{if(color=='maroon')delete document.documentElement.dataset.color;else document.documentElement.dataset.color=color;document.documentElement.style.colorScheme=theme=='auto'?'light dark':theme;const dk=theme=='dark'||(theme=='auto'&&matchMedia('(prefers-color-scheme: dark)').matches);const m=document.querySelector('meta[name=theme-color]');if(m)m.content=(HDR[color]||HDR.maroon)[dk?1:0]};
 applyTheme();
@@ -380,7 +381,7 @@ async function saveBackup(){
 const bkDue=()=>DAYS.length>0&&Date.now()-Math.max(store.get('bkLast',0),store.get('bkSnooze',0))>=7*864e5;
 function homePage(){
   stop();header(null);
-  const last=store.get('last',0),lh=DATA[last-1];
+  const last=num(store.get('last',0),0,0,50)|0,lh=DATA[last-1];
   $('#main').innerHTML=`
   <div id="inst">${instHTML()}</div>
   <div class="hero ar">بِسْمِ اللَّهِ الرَّحْمَنِ الرَّحِيمِ</div>
@@ -435,7 +436,7 @@ function list(){
   q.oninput=run;if(listQ)run();
 }
 const PG=[0,3,4,6,7,8,9,10,11,12,13,14,15,16,17,18,19,20,21,22,24,25,26,27,28,30,31,32,33,34,36,37,38,39,40,41,42,43,44,45,46,47,48,49,50,51,52,54,55,56,57];
-let benFrom=null,bookFrom='matn',zoom=store.get('zoom',1);
+let benFrom=null,bookFrom='matn',zoom=num(store.get('zoom',1),1,1,3);
 function book(start){
   stop();header(null,{ar:'المَتْنُ بِالعَرَبِيَّةِ',en:'The Matn (Arabic)',back:bookFrom});
   const pages=Array.from({length:57},(_,i)=>i+1);
@@ -456,7 +457,7 @@ function book(start){
   if(start>1)setTimeout(()=>jump(start),60);
 }
 
-let ebFrom='matn',ezoom=store.get('ezoom',1);
+let ebFrom='matn',ezoom=num(store.get('ezoom',1),1,1,3);
 const EN_PAGES=61;
 function ebook(start){
   stop();header(null,{ar:'المَتْنُ بِالإِنْجِلِيزِيَّةِ',en:'The Matn (English)',back:ebFrom});
@@ -536,7 +537,7 @@ function settings(){
       $('#rsNo').onclick=()=>{$('#bkMsg').innerHTML=''};
       $('#rsYes').onclick=()=>{
         Object.keys(localStorage).filter(k=>k.startsWith('arb.')).forEach(k=>localStorage.removeItem(k));
-        Object.entries(j.data).forEach(([k,v])=>{if(typeof v=='string')localStorage.setItem('arb.'+k,v)});
+        Object.entries(j.data).forEach(([k,v])=>{if(typeof v!='string'||!/^[A-Za-z][A-Za-z0-9]{0,20}$/.test(k)||v.length>200000)return;try{JSON.parse(v)}catch(_){return}localStorage.setItem('arb.'+k,v)});
         location.hash='settings';location.reload();
       };
     });
@@ -922,7 +923,7 @@ function vocab(h){
   <div class="vl">${h.vocab.map(v=>`<div class="v"><span class="ar">${esc(v.a)}</span><span>${esc(v.e)}</span></div>`).join('')}</div>`;
 }
 
-let fc=null,KNOWN=store.get('known',{}),deckMode=store.get('deckMode','learn');
+let fc=null,KNOWN=store.get('known',{}),deckMode=store.get('deckMode','learn');if(typeof deckMode!='string'||!/^[a-z]{1,12}$/.test(deckMode))deckMode='learn';
 const vb=a=>String(a).replace(/[\u064B-\u0652\u0670\u0640]/g,'').replace(/[ٱأإآ]/g,'ا').trim(),
 wkey=v=>vb(v.a),
 uniqW=list=>{const s=new Set();return list.filter(v=>{const k=vb(v.a);if(s.has(k))return false;s.add(k);return true})};
