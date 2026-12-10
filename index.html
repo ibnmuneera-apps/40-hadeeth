@@ -470,7 +470,7 @@ function settings(){
   <div class="seg2 clr" id="clr" role="group" aria-label="Color">${[['purple','Purple','#5a3597'],['maroon','Maroon','#7a0a45'],['emerald','Emerald','#136b4f'],['navy','Navy','#1b2e57']].map(([k,l,c])=>`<button data-cl="${k}" aria-pressed="${color==k}"><i style="background:${c}"></i>${l}</button>`).join('')}</div>
   <p class="note" style="margin:10px 0 0">The hadeeth text stays pink in every color.</p></div>
   <div class="bbox"><p class="bintro">Arabic text size</p>
-  <div class="tools" style="margin:0"><button id="aDn" aria-label="Smaller text">A−</button><button id="aUp" aria-label="Larger text">A+</button><span class="note" id="fsv" style="margin-inline-start:6px">${fs}</span></div>
+  <div class="tools" style="margin:0"><button id="aDn" aria-label="A− smaller text">A−</button><button id="aUp" aria-label="A+ larger text">A+</button><span class="note" id="fsv" style="margin-inline-start:6px">${fs}</span></div>
   <div class="txt ar" id="fsx" style="--fs:${fs}px;margin-top:10px">${(()=>{const r=DATA[0].pars.flat().find(r=>r.m);return `<span class="w m">${esc((r?r.t:'').trim().split(/\s+/).slice(0,6).join(' '))}</span>`})()}</div>
   <p class="note" style="margin:6px 0 0">This is how the hadeeth text looks on the reading pages.</p></div>
   <div class="bbox"><p class="bintro">Night mode</p>
@@ -489,7 +489,7 @@ function settings(){
   <details><summary>Does the app work without internet?</summary><p>Yes. Once it has been opened with internet, everything works offline except Listen and links to other websites.</p></details>
   <details><summary>How do I get updates?</summary><p>Updates come by themselves. Close the app and open it again, and the newest version loads.</p></details>
   <p class="note" style="margin:10px 0 0"><b>Coming soon:</b> we are working on bringing this app to the Google Play Store, in shaa’ Allaah.</p>
-  <p class="note" style="margin:6px 0 0">App link: <b>ibnmuneera.com/40-hadeeth</b></p></div>`;
+  <p class="note" style="margin:6px 0 0">App link: <b>ibnmuneera.com/40-hadeeth</b> · <a class="lnk" href="https://ibnmuneera.com/privacy.html" target="_blank" rel="noopener">Privacy Policy</a></p></div>`;
   document.querySelectorAll('[data-cl]').forEach(b=>b.onclick=()=>{color=b.dataset.cl;store.set('color',color);applyTheme();document.querySelectorAll('[data-cl]').forEach(x=>x.setAttribute('aria-pressed',x.dataset.cl==color))});
   document.querySelectorAll('[data-th]').forEach(b=>b.onclick=()=>{theme=b.dataset.th;store.set('theme',theme);applyTheme();document.querySelectorAll('[data-th]').forEach(x=>x.setAttribute('aria-pressed',x.dataset.th==theme))});
   const setFs=v=>{fs=Math.max(20,Math.min(44,v));store.set('fs',fs);$('#fsx').style.setProperty('--fs',fs+'px');$('#fsv').textContent=fs};
@@ -524,7 +524,7 @@ function about(){
   <div class="bbox"><p class="bintro">Website</p>
   <ul class="alist">${L('https://ibnmuneera.com','ibnmuneera.com')}</ul></div>
   <div class="bbox"><p class="bintro">Privacy</p>
-  <p class="gclose">This app does not collect any personal information. There are no accounts and no ads. Visits are counted anonymously, without cookies. Your progress (memorized hadeeth, known words and test scores) is saved only on your own device.</p></div>
+  <p class="gclose">This app does not collect any personal information. There are no accounts and no ads. Visits and installs are counted anonymously, without cookies. Your progress (memorized hadeeth, known words and test scores) is saved only on your own device. Read the full <a class="lnk" href="https://ibnmuneera.com/privacy.html" target="_blank" rel="noopener">Privacy Policy</a>.</p></div>
   <div class="bbox"><p class="bintro">Contact</p>
   <ul class="alist">${L('mailto:Ibnmuneera@gmail.com','Email: Ibnmuneera@gmail.com')}${L('https://t.me/ibnmuneera','Telegram message: @ibnmuneera')}</ul></div>
   <div class="bbox"><p class="bintro">Social media</p>
