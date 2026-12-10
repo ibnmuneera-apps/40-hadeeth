@@ -240,15 +240,6 @@ main{max-width:700px}
 main:has(.bscroll){max-width:860px}
 .srch,.tabs,.btool{position:static}
 }
-:root[data-design=glass] body:has(#main .tiles){background:radial-gradient(130% 75% at 15% 0%,color-mix(in srgb,var(--band) 75%,#fff 25%) 0%,var(--hdr) 48%,color-mix(in srgb,var(--hdr) 55%,#000) 100%) fixed;--gink:#fff;--gsoft:rgba(255,255,255,.78);--glass:rgba(255,255,255,.14);--gline:rgba(255,255,255,.3)}
-:root[data-design=glass] body:has(#main .tiles)::before{content:"";position:fixed;width:300px;height:300px;right:-90px;top:35%;border-radius:50%;background:#ff4f9a;opacity:.3;filter:blur(90px);pointer-events:none;z-index:0}
-:root[data-design=glass] body:has(#main .tiles) header{background:transparent}
-:root[data-design=glass] body:has(#main .tiles) #main{position:relative;z-index:1}
-:root[data-design=glass] #main:has(.tiles) .tile,:root[data-design=glass] #main:has(.tiles) .bkr{background:var(--glass);border-color:var(--gline);color:var(--gink);-webkit-backdrop-filter:blur(16px);backdrop-filter:blur(16px)}
-:root[data-design=glass] #main:has(.tiles) .ti{background:rgba(255,255,255,.22)}
-:root[data-design=glass] #main:has(.tiles) .tt span,:root[data-design=glass] #main:has(.tiles) .note,:root[data-design=glass] #main:has(.tiles) .streak,:root[data-design=glass] #main:has(.tiles) .brand,:root[data-design=glass] #main:has(.tiles) .lnk{color:var(--gsoft)}
-:root[data-design=glass] #main:has(.tiles) .hero{color:#ffb3d6}
-:root[data-design=glass] #main:has(.tiles) .streak b{color:#fff}
 </style>
 </head>
 <body>
@@ -271,9 +262,9 @@ let cur=null,sel=null,hideMode=false;
 let testLv=store.get('tlv','some');if(testLv!='all')testLv='some';
 /* night mode */
 let theme=store.get('theme','auto');if(!['auto','light','dark'].includes(theme))theme='auto';
-let design=store.get('design','classic')=='glass'?'glass':'classic';let color=store.get('color','purple');if(!['maroon','emerald','navy','purple'].includes(color))color='purple';
+let color=store.get('color','purple');if(!['maroon','emerald','navy','purple'].includes(color))color='purple';
 const HDR={maroon:['#7a0a45','#2a0b1c'],emerald:['#0f4d3a','#0b2a21'],navy:['#1b2e57','#0f1a33'],purple:['#4b2a80','#1d1233']};
-const applyTheme=()=>{if(design=='glass')document.documentElement.dataset.design='glass';else delete document.documentElement.dataset.design;if(color=='maroon')delete document.documentElement.dataset.color;else document.documentElement.dataset.color=color;document.documentElement.style.colorScheme=theme=='auto'?'light dark':theme;const dk=theme=='dark'||(theme=='auto'&&matchMedia('(prefers-color-scheme: dark)').matches);const m=document.querySelector('meta[name=theme-color]');if(m)m.content=(HDR[color]||HDR.maroon)[dk?1:0]};
+const applyTheme=()=>{if(color=='maroon')delete document.documentElement.dataset.color;else document.documentElement.dataset.color=color;document.documentElement.style.colorScheme=theme=='auto'?'light dark':theme;const dk=theme=='dark'||(theme=='auto'&&matchMedia('(prefers-color-scheme: dark)').matches);const m=document.querySelector('meta[name=theme-color]');if(m)m.content=(HDR[color]||HDR.maroon)[dk?1:0]};
 applyTheme();
 /* days studied: a day counts when you study (a hadeeth, Benefits, the books, Listen, flashcards or a test); it never resets */
 let DAYS=store.get('days',[]);
@@ -394,7 +385,7 @@ function homePage(){
    ${tile('matn',svg('page'),'The Matn','Of al-Arbaʿeen an-Nawawiyyah')}
    ${tile('guidelines',svg('guide'),'Etiquettes','Of the student of knowledge')}
    ${tile('teachers',svg('teacher'),'Find a Teacher','Memorize and earn an ijaazah')}
-   ${tile('settings',svg('gear'),'App Settings','Design, color, text size, backup')}
+   ${tile('settings',svg('gear'),'App Settings','Color, text size, night mode, backup')}
   </div>
   <p class="note">Text: al-Arbaʿoon an-Nawawiyyah with the addition of Ibn Rajab, from the copy of Shaykh ʿAbdul-Muḥsin al-Qaasim (may Allaah preserve him) in Mutoon Ṭaalib al-ʿIlm.</p>
   <div class="shapp">${ib('shApp','Share This App','share','class="shbtn"')}</div>
@@ -475,10 +466,7 @@ function complete(kind){
 }
 function settings(){
   stop();header(null,{ar:'إِعْدَادَاتُ التَّطْبِيقِ',en:'App Settings',back:'home'});
-  $('#main').innerHTML=`<div class="bbox"><p class="bintro">Design</p>
-  <div class="seg2" role="group" aria-label="Design">${[['classic','Classic'],['glass','Glass']].map(([k,l])=>`<button data-ds="${k}" aria-pressed="${design==k}">${l}</button>`).join('')}</div>
-  <p class="note" style="margin:10px 0 0">Glass changes the home screen and menus. Reading pages stay plain, so the Arabic is easy to read.</p></div>
-  <div class="bbox"><p class="bintro">Color</p>
+  $('#main').innerHTML=`<div class="bbox"><p class="bintro">Color</p>
   <div class="seg2 clr" id="clr" role="group" aria-label="Color">${[['purple','Purple','#5a3597'],['maroon','Maroon','#7a0a45'],['emerald','Emerald','#136b4f'],['navy','Navy','#1b2e57']].map(([k,l,c])=>`<button data-cl="${k}" aria-pressed="${color==k}"><i style="background:${c}"></i>${l}</button>`).join('')}</div>
   <p class="note" style="margin:10px 0 0">The hadeeth text stays pink in every color.</p></div>
   <div class="bbox"><p class="bintro">Arabic text size</p>
@@ -502,7 +490,6 @@ function settings(){
   <details><summary>How do I get updates?</summary><p>Updates come by themselves. Close the app and open it again, and the newest version loads.</p></details>
   <p class="note" style="margin:10px 0 0"><b>Coming soon:</b> we are working on bringing this app to the Google Play Store, in shaa’ Allaah.</p>
   <p class="note" style="margin:6px 0 0">App link: <b>ibnmuneera.com/40-hadeeth</b></p></div>`;
-  document.querySelectorAll('[data-ds]').forEach(b=>b.onclick=()=>{design=b.dataset.ds;store.set('design',design);applyTheme();document.querySelectorAll('[data-ds]').forEach(x=>x.setAttribute('aria-pressed',x.dataset.ds==design))});
   document.querySelectorAll('[data-cl]').forEach(b=>b.onclick=()=>{color=b.dataset.cl;store.set('color',color);applyTheme();document.querySelectorAll('[data-cl]').forEach(x=>x.setAttribute('aria-pressed',x.dataset.cl==color))});
   document.querySelectorAll('[data-th]').forEach(b=>b.onclick=()=>{theme=b.dataset.th;store.set('theme',theme);applyTheme();document.querySelectorAll('[data-th]').forEach(x=>x.setAttribute('aria-pressed',x.dataset.th==theme))});
   const setFs=v=>{fs=Math.max(20,Math.min(44,v));store.set('fs',fs);$('#fsx').style.setProperty('--fs',fs+'px');$('#fsv').textContent=fs};
