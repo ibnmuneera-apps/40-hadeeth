@@ -622,8 +622,7 @@ function quiz(key){
     clearP(pid);if(!qz.re&&(best[k]==null||qz.score>best[k])){best[k]=qz.score;store.set('best',best)}
     const wr=qz.wr||[];setW(pid,wr);
     $('#main').innerHTML=(qz.re?'':bestLine())+`<div class="fc" style="cursor:default"><div><div class="en">${qz.score} correct out of ${t}${qz.re?' (wrong questions)':''}</div><p>${qz.score==t?'Maa shaa’ Allaah, all correct!':'Review the ones you missed and try again.'}</p></div></div>
-    <div class="fcbar">${wr.length?`<button id="retryW" class="know">Retry Wrong Questions (${wr.length})</button>`:''}<button id="again">Retry Whole Test</button><button id="back"${wr.length?'':' class="know"'}>Back to tests</button></div>`;
-    if(wr.length)$('#retryW').onclick=()=>{qz={key,qs:wr,i:0,score:0,picked:null,title:qz.title,wr:[],re:true};quiz(key)};
+    <div class="fcbar"><button id="again">Try again</button><button id="back" class="know">Back to tests</button></div>`;
     $('#again').onclick=()=>{clearP(pid);startQuiz(key);quiz(key)};$('#back').onclick=()=>go('tests-h');bindOne();return;
   }
   const q=qz.qs[qz.i],pk=qz.picked,ar=q.t!='who';
