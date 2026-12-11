@@ -589,8 +589,8 @@ function bindAsk(open,cancel,yes){const a=$('#rsT');if(a)a.onclick=open;const n=
 // Saved place in every multiple-choice test, so a long test can be finished over several days
 const getP=id=>{const z=(store.get('qprog',{})||{})[id];if(!z||!Array.isArray(z.qs)||!z.qs.length||!z.qs.every(q=>q&&Array.isArray(q.o)&&Number.isInteger(q.a)))return null;
   let i=Number.isInteger(z.i)?z.i:-1,sc=Number.isInteger(z.score)?z.score:-1;if(Number.isInteger(z.picked))i++;
-  if(i<1||i>z.qs.length||sc<0||sc>i)return null;return {qs:z.qs,i,score:sc,picked:null,title:typeof z.title=='string'?z.title:''}};
-const saveP=(id,z)=>{if(z.i<1&&z.picked==null)return;const p=store.get('qprog',{})||{};p[id]={qs:z.qs,i:z.i,score:z.score,picked:z.picked,title:z.title||''};store.set('qprog',p)};
+  if(i<1||i>z.qs.length||sc<0||sc>i)return null;return {qs:z.qs,i,score:sc,picked:null,title:typeof z.title=='string'?z.title:'',wr:Array.isArray(z.wr)?z.wr:[],re:!!z.re}};
+const saveP=(id,z)=>{if(z.i<1&&z.picked==null)return;const p=store.get('qprog',{})||{};p[id]={qs:z.qs,i:z.i,score:z.score,picked:z.picked,title:z.title||'',wr:z.wr||[],re:!!z.re};store.set('qprog',p)};
 const clearP=id=>{const p=store.get('qprog',{})||{};if(p[id]){delete p[id];store.set('qprog',p)}};
 const progTag=id=>{const z=getP(id);return z&&z.i<z.qs.length?` · <b class="inprog">In progress · ${z.i} of ${z.qs.length}</b>`:''};
 const resumeBox=(z)=>`<div class="resume"><h3>Continue where you left off?</h3><p>You answered <b>${z.i} of ${z.qs.length}</b> questions, with <b>${z.score} correct</b> so far. ${z.i<z.qs.length?`You can continue from question ${z.i+1}, or start the test over.`:'Continue to see your score, or start the test over.'}</p><div class="row"><button class="p" id="rsmGo">Continue</button><button id="rsmNew">Start Over</button></div></div><p class="note">Your place is saved after every answer, so you can stop any time and come back later.</p>`;
@@ -599,7 +599,7 @@ function startQuiz(key){
   let qs,title;
   if(key=='mix'){const all=DATA.flatMap(h=>(QUIZ[h.n]||[]).map(q=>({...q,n:h.n})));qs=shuffle(all).slice(0,10);title='Mixed test'}
   else{const n=+key;qs=(QUIZ[n]||[]).map(q=>({...q,n}));title='Hadeeth '+n}
-  qz={key,qs,i:0,score:0,picked:null,title};
+  qz={key,qs,i:0,score:0,picked:null,title,wr:[]};
 }
 function quiz(key){
   stop();
@@ -612,13 +612,15 @@ function quiz(key){
   header(null,{ar:h?h.title:'اِخْتِبَارٌ شَامِلٌ',en:'Hadeeth Test · '+qz.title,back:'tests-h'});
   if(!qz.qs.length){$('#main').innerHTML='<p class="empty">No questions yet for this hadeeth.</p>';return}
   const bk=key=='mix'?'mix':n,tq=qz.qs.length;
-  const bestLine=()=>(askT=='one'?askBox('Clear your score for this test and start again?'):'')+(best[bk]!=null?`<div class="fcmeta"><span>Best score: ${best[bk]} correct out of ${tq} · <button class="lnk" id="rsT">Reset</button></span></div>`:'');
+  const bestLine=()=>qz.re?'':(askT=='one'?askBox('Clear your score for this test and start again?'):'')+(best[bk]!=null?`<div class="fcmeta"><span>Best score: ${best[bk]} correct out of ${tq} · <button class="lnk" id="rsT">Reset</button></span></div>`:'');
   const bindOne=()=>bindAsk(()=>{askT='one';quiz(key)},()=>{askT=null;quiz(key)},()=>{delete best[bk];store.set('best',best);clearP(pid);askT=null;qz=null;quiz(key)});
   if(qz.i>=qz.qs.length){
     const t=qz.qs.length,k=key=='mix'?'mix':n;
-    clearP(pid);if(best[k]==null||qz.score>best[k]){best[k]=qz.score;store.set('best',best)}
-    $('#main').innerHTML=bestLine()+`<div class="fc" style="cursor:default"><div><div class="en">${qz.score} correct out of ${t}</div><p>${qz.score==t?'Maa shaa’ Allaah, all correct!':'Review the ones you missed and try again.'}</p></div></div>
-    <div class="fcbar"><button id="again">Try again</button><button id="back" class="know">Back to tests</button></div>`;
+    clearP(pid);if(!qz.re&&(best[k]==null||qz.score>best[k])){best[k]=qz.score;store.set('best',best)}
+    const wr=qz.wr||[];
+    $('#main').innerHTML=(qz.re?'':bestLine())+`<div class="fc" style="cursor:default"><div><div class="en">${qz.score} correct out of ${t}${qz.re?' (wrong questions)':''}</div><p>${qz.score==t?'Maa shaa’ Allaah, all correct!':'Review the ones you missed and try again.'}</p></div></div>
+    <div class="fcbar">${wr.length?`<button id="retryW" class="know">Retry Wrong Questions (${wr.length})</button>`:''}<button id="again">Retry Whole Test</button><button id="back"${wr.length?'':' class="know"'}>Back to tests</button></div>`;
+    if(wr.length)$('#retryW').onclick=()=>{qz={key,qs:wr,i:0,score:0,picked:null,title:qz.title,wr:[],re:true};quiz(key)};
     $('#again').onclick=()=>{qz=null;clearP(pid);quiz(key)};$('#back').onclick=()=>go('tests-h');bindOne();return;
   }
   const q=qz.qs[qz.i],pk=qz.picked,ar=q.t!='who';
@@ -627,7 +629,7 @@ function quiz(key){
   <div class="qbox">${key=='mix'?`<div class="qsrc">From hadeeth ${q.n}</div>`:''}<div class="qq">${esc(q.q)}</div>${q.p?`<div class="qp ar">${esc(q.p)}</div>`:''}</div>
   <div class="opts">${q.o.map((o,j)=>`<button class="opt ${cls(j)} ${ar&&q.t=='next'?'ar':''}" data-j="${j}" ${pk!=null?'disabled':''}>${esc(o)}</button>`).join('')}</div>
   ${pk!=null?`<p class="qres ${pk==q.a?'ok':'no'}">${pk==q.a?'Correct':'Not quite. The correct answer is in green.'}</p><div class="fcbar"><button id="nextq" class="know">${qz.i+1<qz.qs.length?'Next question':'See my score'}</button></div>`:''}`;
-  document.querySelectorAll('.opt').forEach(b=>b.onclick=()=>{if(qz.picked!=null)return;qz.picked=+b.dataset.j;if(qz.picked==q.a)qz.score++;saveP(pid,qz);quiz(key)});
+  document.querySelectorAll('.opt').forEach(b=>b.onclick=()=>{if(qz.picked!=null)return;qz.picked=+b.dataset.j;if(qz.picked==q.a)qz.score++;else(qz.wr=qz.wr||[]).push(q);saveP(pid,qz);quiz(key)});
   if(pk!=null)$('#nextq').onclick=()=>{qz.i++;qz.picked=null;if(qz.i<qz.qs.length)saveP(pid,qz);quiz(key);window.scrollTo(0,0)};
   bindOne();
 }
