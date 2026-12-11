@@ -609,7 +609,7 @@ function quiz(key){
   if(!qz||qz.key!==key){
     header(null,{ar:h?h.title:'اِخْتِبَارٌ شَامِلٌ',en:'Hadeeth Test · '+(key=='mix'?'Mixed test':'Hadeeth '+key),back:'tests-h'});
     if(askResume(pid,z=>{qz={key,...z};quiz(key)},()=>{startQuiz(key);quiz(key)}))return;
-    const w=getW(pid);if(w&&!qz){$('#main').innerHTML=`<div class="resume"><h3>Questions to retry</h3><p>Last time you missed <b>${w.length}</b> ${w.length==1?'question':'questions'} in this test. You can retry only those, or take the whole test again.</p><div class="row"><button class="p" id="rwGo">Retry Wrong Questions (${w.length})</button><button id="rwAll">Retry Whole Test</button></div></div>`;$('#rwGo').onclick=()=>{qz={key,qs:w,i:0,score:0,picked:null,title:key=='mix'?'Mixed test':'Hadeeth '+key,wr:[],re:true};quiz(key)};$('#rwAll').onclick=()=>{startQuiz(key);quiz(key)};return}
+    const w=getW(pid);if(w&&!qz){$('#main').innerHTML=`<div class="resume"><h3>Questions to retry</h3><p>Last time you missed <b>${w.length}</b> ${w.length==1?'question':'questions'} in this test.</p><div class="row"><button class="p" id="rwGo">Retry Wrong Questions (${w.length})</button></div></div>`;$('#rwGo').onclick=()=>{qz={key,qs:w,i:0,score:0,picked:null,title:key=='mix'?'Mixed test':'Hadeeth '+key,wr:[],re:true};quiz(key)};return}
     startQuiz(key);
   }
   header(null,{ar:h?h.title:'اِخْتِبَارٌ شَامِلٌ',en:'Hadeeth Test · '+qz.title,back:'tests-h'});
