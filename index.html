@@ -614,14 +614,13 @@ function quiz(key){
   }
   header(null,{ar:h?h.title:'اِخْتِبَارٌ شَامِلٌ',en:'Hadeeth Test · '+qz.title,back:'tests-h'});
   if(!qz.qs.length){$('#main').innerHTML='<p class="empty">No questions yet for this hadeeth.</p>';return}
-  const bk=key=='mix'?'mix':n,tq=qz.qs.length;
-  const bestLine=()=>qz.re?'':(askT=='one'?askBox('Clear your score for this test and start again?'):'')+(best[bk]!=null?`<div class="fcmeta"><span>Best score: ${best[bk]} correct out of ${tq} · <button class="lnk" id="rsT">Reset</button></span></div>`:'');
+  const bk=key=='mix'?'mix':n,tq=qz.re?(key=='mix'?10:(QUIZ[n]||[]).length):qz.qs.length;
+  const bestLine=()=>(askT=='one'?askBox('Clear your score for this test and start again?'):'')+(best[bk]!=null?`<div class="fcmeta"><span>Best score: ${best[bk]} correct out of ${tq} · <button class="lnk" id="rsT">Reset</button></span></div>`:'');
   const bindOne=()=>bindAsk(()=>{askT='one';quiz(key)},()=>{askT=null;quiz(key)},()=>{delete best[bk];store.set('best',best);clearP(pid);setW(pid,[]);askT=null;qz=null;quiz(key)});
   if(qz.i>=qz.qs.length){
-    const t=qz.qs.length,k=key=='mix'?'mix':n;
-    clearP(pid);if(!qz.re&&(best[k]==null||qz.score>best[k])){best[k]=qz.score;store.set('best',best)}
-    const wr=qz.wr||[];setW(pid,wr);
-    $('#main').innerHTML=(qz.re?'':bestLine())+`<div class="fc" style="cursor:default"><div><div class="en">${qz.score} correct out of ${t}${qz.re?' (wrong questions)':''}</div><p>${qz.score==t?'Maa shaa’ Allaah, all correct!':'Review the ones you missed and try again.'}</p></div></div>
+    const t=tq,k=key=='mix'?'mix':n,wr=qz.wr||[],sc=qz.re?Math.max(0,t-wr.length):qz.score;
+    clearP(pid);setW(pid,wr);if(best[k]==null||sc>best[k]){best[k]=sc;store.set('best',best)}
+    $('#main').innerHTML=bestLine()+`<div class="fc" style="cursor:default"><div><div class="en">${sc} correct out of ${t}</div><p>${sc==t?'Maa shaa’ Allaah, all correct!':'Review the ones you missed and try again.'}</p></div></div>
     <div class="fcbar"><button id="again">Try again</button><button id="back" class="know">Back to tests</button></div>`;
     $('#again').onclick=()=>{clearP(pid);startQuiz(key);quiz(key)};$('#back').onclick=()=>go('tests-h');bindOne();return;
   }
