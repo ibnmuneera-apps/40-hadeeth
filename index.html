@@ -591,6 +591,8 @@ const getP=id=>{const z=(store.get('qprog',{})||{})[id];if(!z||!Array.isArray(z.
   let i=Number.isInteger(z.i)?z.i:-1,sc=Number.isInteger(z.score)?z.score:-1;if(Number.isInteger(z.picked))i++;
   if(i<1||i>z.qs.length||sc<0||sc>i)return null;return {qs:z.qs,i,score:sc,picked:null,title:typeof z.title=='string'?z.title:'',wr:Array.isArray(z.wr)?z.wr:[],re:!!z.re}};
 const saveP=(id,z)=>{if(z.i<1&&z.picked==null)return;const p=store.get('qprog',{})||{};p[id]={qs:z.qs,i:z.i,score:z.score,picked:z.picked,title:z.title||'',wr:z.wr||[],re:!!z.re};store.set('qprog',p)};
+const getW=id=>{const z=(store.get('qprog',{})||{})[id+'-w'];return Array.isArray(z)&&z.length&&z.every(q=>q&&Array.isArray(q.o)&&Number.isInteger(q.a))?z:null};
+const setW=(id,l)=>{const p=store.get('qprog',{})||{};if(l.length)p[id+'-w']=l;else delete p[id+'-w'];store.set('qprog',p)};
 const clearP=id=>{const p=store.get('qprog',{})||{};if(p[id]){delete p[id];store.set('qprog',p)}};
 const progTag=id=>{const z=getP(id);return z&&z.i<z.qs.length?` · <b class="inprog">In progress · ${z.i} of ${z.qs.length}</b>`:''};
 const resumeBox=(z)=>`<div class="resume"><h3>Continue where you left off?</h3><p>You answered <b>${z.i} of ${z.qs.length}</b> questions, with <b>${z.score} correct</b> so far. ${z.i<z.qs.length?`You can continue from question ${z.i+1}, or start the test over.`:'Continue to see your score, or start the test over.'}</p><div class="row"><button class="p" id="rsmGo">Continue</button><button id="rsmNew">Start Over</button></div></div><p class="note">Your place is saved after every answer, so you can stop any time and come back later.</p>`;
@@ -607,21 +609,22 @@ function quiz(key){
   if(!qz||qz.key!==key){
     header(null,{ar:h?h.title:'اِخْتِبَارٌ شَامِلٌ',en:'Hadeeth Test · '+(key=='mix'?'Mixed test':'Hadeeth '+key),back:'tests-h'});
     if(askResume(pid,z=>{qz={key,...z};quiz(key)},()=>{startQuiz(key);quiz(key)}))return;
+    const w=getW(pid);if(w&&!qz){$('#main').innerHTML=`<div class="resume"><h3>Questions to retry</h3><p>Last time you missed <b>${w.length}</b> ${w.length==1?'question':'questions'} in this test. You can retry only those, or take the whole test again.</p><div class="row"><button class="p" id="rwGo">Retry Wrong Questions (${w.length})</button><button id="rwAll">Retry Whole Test</button></div></div>`;$('#rwGo').onclick=()=>{qz={key,qs:w,i:0,score:0,picked:null,title:key=='mix'?'Mixed test':'Hadeeth '+key,wr:[],re:true};quiz(key)};$('#rwAll').onclick=()=>{startQuiz(key);quiz(key)};return}
     startQuiz(key);
   }
   header(null,{ar:h?h.title:'اِخْتِبَارٌ شَامِلٌ',en:'Hadeeth Test · '+qz.title,back:'tests-h'});
   if(!qz.qs.length){$('#main').innerHTML='<p class="empty">No questions yet for this hadeeth.</p>';return}
   const bk=key=='mix'?'mix':n,tq=qz.qs.length;
   const bestLine=()=>qz.re?'':(askT=='one'?askBox('Clear your score for this test and start again?'):'')+(best[bk]!=null?`<div class="fcmeta"><span>Best score: ${best[bk]} correct out of ${tq} · <button class="lnk" id="rsT">Reset</button></span></div>`:'');
-  const bindOne=()=>bindAsk(()=>{askT='one';quiz(key)},()=>{askT=null;quiz(key)},()=>{delete best[bk];store.set('best',best);clearP(pid);askT=null;qz=null;quiz(key)});
+  const bindOne=()=>bindAsk(()=>{askT='one';quiz(key)},()=>{askT=null;quiz(key)},()=>{delete best[bk];store.set('best',best);clearP(pid);setW(pid,[]);askT=null;qz=null;quiz(key)});
   if(qz.i>=qz.qs.length){
     const t=qz.qs.length,k=key=='mix'?'mix':n;
     clearP(pid);if(!qz.re&&(best[k]==null||qz.score>best[k])){best[k]=qz.score;store.set('best',best)}
-    const wr=qz.wr||[];
+    const wr=qz.wr||[];setW(pid,wr);
     $('#main').innerHTML=(qz.re?'':bestLine())+`<div class="fc" style="cursor:default"><div><div class="en">${qz.score} correct out of ${t}${qz.re?' (wrong questions)':''}</div><p>${qz.score==t?'Maa shaa’ Allaah, all correct!':'Review the ones you missed and try again.'}</p></div></div>
     <div class="fcbar">${wr.length?`<button id="retryW" class="know">Retry Wrong Questions (${wr.length})</button>`:''}<button id="again">Retry Whole Test</button><button id="back"${wr.length?'':' class="know"'}>Back to tests</button></div>`;
     if(wr.length)$('#retryW').onclick=()=>{qz={key,qs:wr,i:0,score:0,picked:null,title:qz.title,wr:[],re:true};quiz(key)};
-    $('#again').onclick=()=>{qz=null;clearP(pid);quiz(key)};$('#back').onclick=()=>go('tests-h');bindOne();return;
+    $('#again').onclick=()=>{clearP(pid);startQuiz(key);quiz(key)};$('#back').onclick=()=>go('tests-h');bindOne();return;
   }
   const q=qz.qs[qz.i],pk=qz.picked,ar=q.t!='who';
   const cls=j=>pk==null?'':j==q.a?'right':j==pk?'wrong':'dim';
